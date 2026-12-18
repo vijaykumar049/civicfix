@@ -1,0 +1,19 @@
+{
+  "name": "civicfix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CivicFix - AI-Powered Smart Public Problem Resolution System",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "node server/src/index.js",
+    "seed": "npm run seed --prefix server",
+    "test": "npm test --prefix server",
+    "setup": "npm ci --prefix server --no-audit --no-fund"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

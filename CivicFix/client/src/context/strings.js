@@ -1,0 +1,218 @@
+// Each row contains the English, Hindi and Telugu strings in that order.
+const source = `
+checks|Verification checks|सत्यापन जाँच|ధృవీకరణ తనిఖీలు
+pass|Passed|सफल|సరైనది
+flag|Check needed|जाँच आवश्यक|పరిశీలన అవసరం
+live_capture_gate|Camera and consent|कैमरा और सहमति|కెమెరా, సమ్మతి
+gps_accuracy|GPS accuracy|GPS सटीकता|GPS కచ్చితత్వం
+photo_submit_distance|Distance between photo and submission|फ़ोटो और रिपोर्ट के स्थान की दूरी|ఫోటో, ఫిర్యాదు సమర్పించిన స్థానాల మధ్య దూరం
+ward_boundary|Ward boundary|वार्ड सीमा|వార్డు సరిహద్దు
+spoofing_signals|Location consistency|स्थान की संगति|స్థాన వివరాల సరిపోలిక
+problem_image_match|AI category match|AI से श्रेणी मिलान|AI సమస్య రకం తనిఖీ
+image_quality_and_reuse|Photo quality and reuse|फ़ोटो की गुणवत्ता और पुनः उपयोग|ఫోటో నాణ్యత, పునర్వినియోగం
+electronic_screen_detection|Electronic screen detection|इलेक्ट्रॉनिक स्क्रीन की पहचान|ఎలక్ట్రానిక్ స్క్రీన్ గుర్తింపు
+NEEDS_MANUAL_REVIEW|Waiting for manual review|मानव समीक्षा की प्रतीक्षा|మానవ సమీక్ష పెండింగ్‌లో ఉంది
+AUTO_APPROVED|Automated checks passed|स्वचालित जाँच सफल|స్వయంచాలక తనిఖీలు పూర్తయ్యాయి
+MANUALLY_APPROVED|Manually approved|एडमिन ने स्वीकृत किया|అడ్మిన్ ఆమోదించారు
+MORE_INFO_REQUESTED|More information requested|अधिक जानकारी चाहिए|మరింత సమాచారం కావాలి
+REJECTED|Rejected after review|समीक्षा के बाद अस्वीकृत|సమీక్ష తర్వాత తిరస్కరించారు
+replySent|Explanation submitted|स्पष्टीकरण भेजा गया|వివరణ పంపబడింది
+explanation|Additional information for the reviewer|समीक्षक के लिए अतिरिक्त जानकारी|సమీక్షకునికి అదనపు సమాచారం
+sendReply|Send explanation|स्पष्टीकरण भेजें|వివరణ పంపండి
+history|Activity history|गतिविधि इतिहास|కార్యకలాపాల చరిత్ర
+trackHelp|Enter the ID you received when you submitted your complaint.|शिकायत भेजने के बाद मिली आईडी डालें।|ఫిర్యాదు పంపినప్పుడు అందుకున్న ఐడీ నమోదు చేయండి.
+notFound|No accessible complaint found. Check the ID.|शिकायत नहीं मिली। आईडी जाँचें।|ఫిర్యాదు కనుగొనబడలేదు. ఐడీని తనిఖీ చేయండి.
+reportLocation|Submission location|शिकायत का स्थान|సమర్పించిన స్థానం
+deadline|Repair due|मरम्मत की समय सीमा|మరమ్మతు గడువు
+feedback|Feedback|प्रतिक्रिया|అభిప్రాయం
+verifyRepair|Verify the repair|मरम्मत की पुष्टि करें|మరమ్మతును ధృవీకరించండి
+confirmRepair|Confirm repair|पुष्टि करें|ధృవీకరించండి
+reopen|Reopen complaint|शिकायत फिर खोलें|ఫిర్యాదును తిరిగి తెరవండి
+communityInfo|Support a report or confirm that the issue is still present.|किसी शिकायत का समर्थन करें या समस्या अभी भी होने की पुष्टि करें।|ఫిర్యాదుకు మద్దతు ఇవ్వండి లేదా సమస్య ఇంకా ఉందని నిర్ధారించండి.
+adminTitle|Administrator dashboard|एडमिन डैशबोर्ड|అడ్మిన్ డాష్‌బోర్డ్
+runOverdue|Check overdue cases|विलंबित मामले देखें|గడువు దాటిన కేసులు చూడండి
+Citizens|Citizens|नागरिक|పౌరులు
+Officers|Officers|अधिकारी|అధికారులు
+Workers|Workers|कर्मचारी|సిబ్బంది
+Total Complaints|Total complaints|कुल शिकायतें|మొత్తం ఫిర్యాదులు
+Avg Resolution|Average resolution|औसत समाधान समय|సగటు పరిష్కార సమయం
+analytics|Overview|अवलोकन|అవలోకనం
+metrics|Performance|प्रदर्शन|పనితీరు
+accounts|Manage users|खाते प्रबंधित करें|ఖాతాల నిర్వహణ
+oversight|Photo checks|फ़ोटो जाँच|ఫోటో తనిఖీలు
+wards|Departments and wards|विभाग और वार्ड|విభాగాలు, వార్డులు
+settings|Settings|सेटिंग्स|సెట్టింగులు
+audit|Audit log|ऑडिट लॉग|ఆడిట్ లాగ్
+pending|Needs review|समीक्षा आवश्यक|సమీక్ష అవసరం
+appeals|Appeals|अपीलें|అప్పీలు
+approved|Approved|स्वीकृत|ఆమోదించారు
+approve|Approve complaint|शिकायत स्वीकार करें|ఫిర్యాదును ఆమోదించండి
+reject|Reject submission|शिकायत अस्वीकार करें|ఫిర్యాదును తిరస్కరించండి
+more_info|Request more information|अधिक जानकारी माँगें|మరింత సమాచారం అడగండి
+reviewNote|Reviewer note|समीक्षक की टिप्पणी|సమీక్షకుని గమనిక
+noReview|No complaints in this queue.|इस सूची में कोई शिकायत नहीं है।|ఈ జాబితాలో ఫిర్యాదులు లేవు.
+heroLine1|Your city.|आपका शहर।|మీ నగరం.
+heroLine2|Your voice.|आपकी आवाज़।|మీ స్వరం.
+heroCopy|Report local issues, follow repairs and help make your neighbourhood better.|स्थानीय समस्याएँ दर्ज करें, मरम्मत की प्रगति देखें और अपने इलाके को बेहतर बनाएँ।|స్థానిక సమస్యలను నివేదించండి, మరమ్మతుల పురోగతి తెలుసుకోండి, మీ ప్రాంతాన్ని మెరుగుపరచండి.
+welcomeBack|Welcome back|फिर से स्वागत है|తిరిగి స్వాగతం
+signInInfo|Sign in to your CivicFix account to continue.|आगे बढ़ने के लिए अपने CivicFix खाते में साइन इन करें।|కొనసాగడానికి మీ CivicFix ఖాతాలోకి లాగిన్ అవ్వండి.
+adminSignIn|Admin sign in|एडमिन लॉगिन|అడ్మిన్ లాగిన్
+staffSignIn|Staff sign in|कर्मचारी लॉगिन|సిబ్బంది లాగిన్
+officerSignIn|Officer sign in|अधिकारी लॉगिन|అధికారి లాగిన్
+workerSignIn|Field worker sign in|फ़ील्ड कर्मचारी लॉगिन|క్షేత్ర సిబ్బంది లాగిన్
+citizenSignIn|Citizen sign in|नागरिक लॉगिन|పౌర లాగిన్
+adminInfo|Use your administrator account to review reports and manage activity.|शिकायतों और गतिविधियों की समीक्षा के लिए एडमिन खाते से साइन इन करें।|ఫిర్యాదులు, కార్యకలాపాలను సమీక్షించడానికి అడ్మిన్ ఖాతాను ఉపయోగించండి.
+staffInfo|Use the account created by your administrator.|अपने एडमिन द्वारा बनाया गया खाता इस्तेमाल करें।|అడ్మిన్ సృష్టించిన ఖాతాను ఉపయోగించండి.
+createAccount|Create an account|खाता बनाएँ|ఖాతా సృష్టించండి
+newAccountInfo|Register as a citizen to report and track issues.|शिकायत दर्ज करने और उसकी स्थिति देखने के लिए नागरिक के रूप में पंजीकरण करें।|ఫిర్యాదు చేసి, స్థితి తెలుసుకోవడానికి పౌరుడిగా నమోదు చేసుకోండి.
+emailAddress|Email address|ईमेल पता|ఇమెయిల్ చిరునామా
+emailHint|Enter your email|अपना ईमेल लिखें|మీ ఇమెయిల్ నమోదు చేయండి
+passwordHint|Enter your password|पासवर्ड लिखें|మీ పాస్‌వర్డ్ నమోదు చేయండి
+passwordRule|At least 8 characters|कम से कम 8 अक्षर|కనీసం 8 అక్షరాలు
+repeatPassword|Repeat your password|पासवर्ड फिर से लिखें|పాస్‌వర్డ్ మళ్ళీ నమోదు చేయండి
+showPassword|Show password|पासवर्ड दिखाएँ|పాస్‌వర్డ్ చూపించు
+hidePassword|Hide password|पासवर्ड छिपाएँ|పాస్‌వర్డ్ దాచు
+mismatch|The passwords do not match.|दोनों पासवर्ड अलग हैं।|పాస్‌వర్డ్‌లు సరిపోలడం లేదు.
+invalidRegistration|Check your name, city, email and password. Use 8 or more characters and at most 72 bytes.|नाम, शहर, ईमेल और पासवर्ड जाँचें। कम से कम 8 अक्षर और अधिकतम 72 बाइट रखें।|పేరు, నగరం, ఇమెయిల్, పాస్‌వర్డ్ తనిఖీ చేయండి. కనీసం 8 అక్షరాలు, గరిష్ఠంగా 72 బైట్లు.
+invalidLogin|Check your email, password and sign-in page. You need an active account.|ईमेल, पासवर्ड और लॉगिन पेज जाँचें। खाता सक्रिय होना चाहिए।|ఇమెయిల్, పాస్‌వర్డ్, లాగిన్ పేజీ తనిఖీ చేయండి. ఖాతా సక్రియంగా ఉండాలి.
+existing|This email is already registered. Sign in to continue.|यह ईमेल पंजीकृत है। साइन इन करें।|ఈ ఇమెయిల్ ఇప్పటికే నమోదైంది. లాగిన్ అవ్వండి.
+tooMany|Too many attempts. Please try again later.|बहुत अधिक प्रयास हुए। थोड़ी देर बाद कोशिश करें।|చాలాసార్లు ప్రయత్నించారు. కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.
+unavailable|Could not reach CivicFix. Please try again.|CivicFix से संपर्क नहीं हुआ। फिर कोशिश करें।|CivicFix కనెక్ట్ కాలేదు. మళ్లీ ప్రయత్నించండి.
+pleaseWait|Please wait…|कृपया प्रतीक्षा करें…|దయచేసి వేచి ఉండండి…
+signIn|Sign in|साइन इन करें|లాగిన్ అవ్వండి
+signOut|Sign out|साइन आउट|లాగౌట్
+profile|My profile|मेरी प्रोफ़ाइल|నా ప్రొఫైల్
+save|Save changes|बदलाव सहेजें|మార్పులు సేవ్ చేయండి
+saved|Changes saved|बदलाव सहेजे गए|మార్పులు సేవ్ అయ్యాయి
+welcome|Hello|नमस्ते|నమస్కారం
+quickActions|Quick actions|त्वरित कार्य|త్వరిత చర్యలు
+quickReport|Report an issue|समस्या दर्ज करें|సమస్యను నివేదించండి
+quickLocateGps|Locate me|मेरा स्थान|నా స్థానం
+quickTrackBtn|Track complaint|शिकायत देखें|ఫిర్యాదు స్థితి
+quickCommunity|Community|समुदाय|కమ్యూనిటీ
+quickLiveMap|Live map|लाइव नक्शा|లైవ్ మ్యాప్
+myReports|My complaints|मेरी शिकायतें|నా ఫిర్యాదులు
+noReports|You haven’t reported any issues yet.|आपने अभी तक कोई समस्या दर्ज नहीं की है।|మీరు ఇంకా ఏ సమస్యను నివేదించలేదు.
+reportPrompt|Start with one photo of the problem and your current location.|समस्या की एक तस्वीर और अपने वर्तमान स्थान के साथ शुरुआत करें।|సమస్య ఫోటో, మీ ప్రస్తుత స్థానంతో ప్రారంభించండి.
+all|All|सभी|అన్నీ
+active|Active|सक्रिय|చురుకుగా ఉన్నవి
+resolved|Resolved|हल हुईं|పరిష్కరించినవి
+review|Under review|समीक्षाधीन|సమీక్షలో
+attention|Needs your response|आपका जवाब चाहिए|మీ స్పందన అవసరం
+trackId|Complaint ID|शिकायत आईडी|ఫిర్యాదు ఐడీ
+trackHint|Enter a complaint ID|शिकायत आईडी लिखें|ఫిర్యాదు ఐడీ నమోదు చేయండి
+viewTimeline|View timeline|समयरेखा देखें|పురోగతి చూడండి
+retry|Try again|फिर कोशिश करें|మళ్లీ ప్రయత్నించండి
+liveGps|Live location|वर्तमान स्थान|ప్రస్తుత స్థానం
+getLocation|Get live location|वर्तमान स्थान लें|ప్రస్తుత స్థానాన్ని పొందండి
+refresh|Refresh|ताज़ा करें|మళ్లీ పొందండి
+locating|Getting location…|स्थान मिल रहा है…|స్థానాన్ని పొందుతోంది…
+gpsDenied|Allow location access in your browser settings, then try again.|ब्राउज़र सेटिंग में स्थान की अनुमति दें और फिर कोशिश करें।|బ్రౌజర్ సెట్టింగుల్లో స్థానానికి అనుమతి ఇచ్చి మళ్లీ ప్రయత్నించండి.
+gpsFailed|Turn on location services, move outdoors if safe and try again.|स्थान सेवा चालू करें, सुरक्षित हो तो बाहर जाएँ और फिर कोशिश करें।|లొకేషన్ ఆన్ చేసి, సురక్షితమైతే బయటకు వెళ్లి మళ్లీ ప్రయత్నించండి.
+secureOnly|Camera and location need HTTPS or localhost.|कैमरा और स्थान के लिए HTTPS या localhost चाहिए।|కెమెరా, స్థానం కోసం HTTPS లేదా localhost అవసరం.
+gpsNeed|Allow GPS to place the issue on the map. We check again when you take the photo and submit.|नक्शे पर समस्या दिखाने के लिए स्थान की अनुमति दें। फ़ोटो लेते और भेजते समय फिर जाँच होगी।|మ్యాప్‌లో చూపించడానికి స్థానానికి అనుమతించండి. ఫోటో తీసేటప్పుడు, పంపేటప్పుడు మళ్లీ తనిఖీ చేస్తాం.
+gpsWeak|Low accuracy. Retry outdoors or submit for manual review.|सटीकता कम है। बाहर फिर कोशिश करें या मानव समीक्षा के लिए भेजें।|కచ్చితత్వం తక్కువ. బయట మళ్లీ ప్రయత్నించండి లేదా మానవ సమీక్షకు పంపండి.
+accuracy|Accuracy|सटीकता|కచ్చితత్వం
+photo|Live photo|लाइव फ़ोटो|లైవ్ ఫోటో
+openCamera|Open camera|कैमरा खोलें|కెమెరా తెరవండి
+capture|Take photo|फ़ोटो लें|ఫోటో తీయండి
+retake|Retake photo|दोबारा लें|మళ్లీ తీయండి
+cancel|Cancel|रद्द करें|రద్దు చేయండి
+switchCam|Switch camera|कैमरा बदलें|కెమెరా మార్చండి
+cameraError|Allow camera access, close other camera apps and try again.|कैमरे की अनुमति दें, दूसरे कैमरा ऐप बंद करें और फिर कोशिश करें।|కెమెరాకు అనుమతి ఇచ్చి, ఇతర కెమెరా యాప్‌లను మూసి మళ్లీ ప్రయత్నించండి.
+photoReady|One geo-tagged photo ready|स्थान वाली एक फ़ोटो तैयार है|స్థానంతో ఒక ఫోటో సిద్ధంగా ఉంది
+cameraHint|Take one clear photo of the actual issue. Avoid screens and faces.|समस्या की एक साफ़ फ़ोटो लें। स्क्रीन और चेहरों को तस्वीर से बाहर रखें।|అసలు సమస్యను స్పష్టంగా ఒక్క ఫోటో తీయండి. స్క్రీన్లు, ముఖాలను చిత్రంలో ఉంచవద్దు.
+category|Problem category|समस्या का प्रकार|సమస్య రకం
+choose|Choose a category|श्रेणी चुनें|రకాన్ని ఎంచుకోండి
+details|Issue details|समस्या का विवरण|సమస్య వివరాలు
+title|Short title|संक्षिप्त शीर्षक|చిన్న శీర్షిక
+description|Description|विवरण|వివరణ
+descriptionHint|What happened and who is affected?|क्या हुआ और किसे परेशानी हो रही है?|ఏమి జరిగింది, ఎవరికి ఇబ్బంది కలుగుతోంది?
+landmark|Address or nearby landmark|पता या पास का स्थल|చిరునామా లేదా సమీప గుర్తు
+optional|Optional|वैकल्पिक|ఐచ్ఛికం
+submit|Submit complaint|शिकायत भेजें|ఫిర్యాదు పంపండి
+checking|Checking photo…|फ़ोटो की जाँच हो रही है…|ఫోటో తనిఖీ చేస్తోంది…
+submitting|Submitting…|भेज रहे हैं…|పంపుతోంది…
+privacy|Keep my photo and precise location private from other citizens|मेरी फ़ोटो और सटीक स्थान दूसरे नागरिकों से छिपाएँ|ఇతర పౌరులకు నా ఫోటో, ఖచ్చితమైన స్థానం చూపించవద్దు
+consent|I agree to share this photo and live GPS with CivicFix for verification and repair.|मैं जाँच और मरम्मत के लिए फ़ोटो और वर्तमान स्थान CivicFix से साझा करने के लिए सहमत हूँ।|తనిఖీ, మరమ్మతు కోసం ఫోటో, ప్రస్తుత స్థానాన్ని CivicFixతో పంచుకోవడానికి అంగీకరిస్తున్నాను.
+limitations|AI and GPS checks can make mistakes. An administrator reviews uncertain or suspicious reports.|AI और GPS जाँच में गलतियाँ हो सकती हैं। संदिग्ध या अनिश्चित शिकायतें एडमिन जाँचते हैं।|AI, GPS తనిఖీల్లో పొరపాట్లు జరగవచ్చు. సందేహాస్పద ఫిర్యాదులను అడ్మిన్ సమీక్షిస్తారు.
+submitted|Complaint received|शिकायत प्राप्त हुई|ఫిర్యాదు అందింది
+pendingReview|Saved for manual review|मानव समीक्षा के लिए सहेजी गई|మానవ సమీక్ష కోసం సేవ్ అయింది
+pendingInfo|An administrator will check the evidence. Track this ID for updates.|एडमिन सबूत की जाँच करेंगे। अपडेट के लिए इस आईडी से स्थिति देखें।|అడ్మిన్ ఆధారాలను తనిఖీ చేస్తారు. ఈ ఐడీతో పురోగతి చూడండి.
+readyInfo|Your report has been sent to the relevant department.|आपकी रिपोर्ट संबंधित विभाग को भेजी गई है।|మీ ఫిర్యాదు సంబంధిత విభాగానికి పంపబడింది.
+retakeNeeded|Retake the live photo with a fresh GPS reading.|नए GPS स्थान के साथ फ़ोटो दोबारा लें।|తాజా GPS స్థానంతో మళ్లీ ఫోటో తీయండి.
+voice|Dictate description|बोलकर विवरण भरें|వివరణ చెప్పండి
+stop|Stop|रोकें|ఆపండి
+voiceUnavailable|Voice input unavailable. Type the description instead.|आवाज़ उपलब्ध नहीं है। विवरण लिखें।|వాయిస్ అందుబాటులో లేదు. వివరాలు టైప్ చేయండి.
+similar|Similar reports nearby|पास की मिलती-जुलती शिकायतें|దగ్గరలో ఇలాంటి ఫిర్యాదులు
+support|Support|समर्थन दें|మద్దతు
+stillExists|Still present|समस्या बनी है|ఇంకా ఉంది
+supported|Supported|समर्थन दिया|మద్దతు ఇచ్చారు
+mapInfo|Explore reported issues. Private locations are approximate.|दर्ज समस्याएँ देखें। निजी स्थान अनुमानित हैं।|నమోదైన సమస్యలను చూడండి. వ్యక్తిగత స్థానాలు సుమారుగా చూపబడతాయి.
+mapSearch|Search by ID, title or landmark|आईडी, शीर्षक या स्थल से खोजें|ఐడీ, శీర్షిక లేదా గుర్తుతో వెతకండి
+search|Search|खोजें|వెతకండి
+clusters|Clusters|समूह|సమూహాలు
+heatmap|Heatmap|हीटमैप|హీట్ మ్యాప్
+cities|All cities|सभी शहर|అన్ని నగరాలు
+categories|All categories|सभी श्रेणियाँ|అన్ని రకాలు
+statuses|All statuses|सभी स्थितियाँ|అన్ని స్థితులు
+noPublic|No matching public reports yet.|अभी कोई सार्वजनिक शिकायत नहीं मिली।|సరిపోలిన ప్రజా ఫిర్యాదులు ఇంకా లేవు.
+close|Close|बंद करें|మూసివేయండి
+back|Back|वापस|వెనుకకు
+priority|Priority|प्राथमिकता|ప్రాధాన్యత
+viewMap|Open map|नक्शा खोलें|మ్యాప్ తెరవండి
+darkMode|Dark mode|डार्क मोड|డార్క్ మోడ్
+lightMode|Light mode|लाइट मोड|లైట్ మోడ్
+rejected|Rejected|अस्वीकृत|తిరస్కరించబడింది
+noMatches|No complaints in this group|इस समूह में कोई शिकायत नहीं है|ఈ విభాగంలో ఫిర్యాదులు లేవు
+menu|Menu|मेन्यू|మెనూ
+gpsTrackingActive|Live GPS tracking active|लाइव GPS ट्रैकिंग चालू है|లైవ్ GPS ట్రాకింగ్ సక్రియంగా ఉంది
+capturedPlace|Captured place details|कैप्चर किए गए स्थान का विवरण|గుర్తించిన ప్రదేశ వివరాలు
+describeLocationInReport|Include live location description in report|रिपोर्ट में लाइव स्थान का विवरण जोड़ें|నివేదికలో లైవ్ స్థాన వివరణను చేర్చండి
+insertPlaceDesc|Insert place into description|विवरण में स्थान जोड़ें|వివరణలో ప్రదేశాన్ని చేర్చండి
+placeSummaryHintPrivate|Privacy mode keeps exact GPS private publicly; ward and city are described.|गोपनीयता मोड में सटीक GPS सार्वजनिक रूप से छिपा रहता है; वार्ड और शहर दर्ज होते हैं।|గోప్యతా మోడ్‌లో ఖచ్చితమైన GPS బహిరంగంగా దాచబడుతుంది; వార్డు, నగరం మాత్రమే చేర్చబడతాయి.
+ward|Ward|वार्ड|వార్డు
+village|Village|गाँव|గ్రామం
+mandal|Mandal|मंडल|మండలం
+city|City|शहर|నగరం
+district|District|ज़िला|జిల్లా
+state|State|राज्य|రాష్ట్రం
+nearestLandmark|Nearest landmark|निकटतम पहचान चिह्न|సమీప గుర్తు
+mapUnavailable|Google Maps could not load. Check the API key and billing settings.|Google Maps लोड नहीं हो सका। API कुंजी और बिलिंग सेटिंग्स जाँचें।|Google Maps లోడ్ కాలేదు. API కీ, బిల్లింగ్ సెట్టింగ్‌లను తనిఖీ చేయండి.
+quickCapture|Quick capture|त्वरित फ़ोटो|త్వరిత ఫోటో
+autoCapturing|Quick capture snapping…|त्वरित फ़ोटो ली जा रही है…|త్వరిత ఫోటో తీస్తోంది…
+tapToCapture|Tap video or press Space to snap|फ़ोटो के लिए वीडियो पर टैप करें या Space दबाएँ|ఫోటో కోసం వీడియోపై ట్యాప్ చేయండి లేదా Space నొక్కండి
+uploadingPhoto|Fast-uploading photo…|फ़ोटो तेज़ी से अपलोड हो रही है…|ఫోటో వేగంగా అప్‌లోడ్ అవుతోంది…
+photoUploaded|Photo uploaded & ready|फ़ोटो अपलोड और तैयार है|ఫోటో అప్‌లోడ్ అయి సిద్ధంగా ఉంది
+orContinueWith|or|या|లేదా
+googleOnlyCitizen|Google Sign-In is available for citizens only.|Google साइन इन केवल नागरिकों के लिए उपलब्ध है।|Google సైన్ ఇన్ పౌరులకు మాత్రమే అందుబాటులో ఉంది.
+googleFailed|Google Sign-In failed. Please try again.|Google साइन इन विफल रहा। कृपया फिर से प्रयास करें।|Google సైన్ ఇన్ విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.
+changeTempPassword|Change temporary password|अस्थायी पासवर्ड बदलें|తాత్కాలिक పాస్‌వర్డ్ మార్చండి
+tempPasswordInfo|First login or password reset detected. Set a new private password to open your dashboard.|पहला लॉगिन या पासवर्ड रीसेट: अपना डैशबोर्ड खोलने के लिए नया निजी पासवर्ड सेट करें।|మొదటి లాగిన్ లేదా పాస్‌వర్డ్ రీసెట్: మీ డాష్‌బోర్డ్‌కు వెళ్లడానికి కొత్త పాస్‌వర్డ్ సెట్ చేయండి.
+currentPassword|Current / temporary password|वर्तमान / अस्थायी पासवर्ड|ప్రస్తుత / తాత్కాలिक పాస్‌వర్డ్
+newPassword|New password|नया पासवर्ड|కొత్త పాస్‌వర్డ్
+confirmNewPassword|Confirm new password|नया पासवर्ड फिर लिखें|కొత్త పాస్‌వర్డ్ నిర్ధారించండి
+updatePassword|Update password & continue|पासवर्ड बदलें और आगे बढ़ें|పాస్‌వర్డ్ మార్చి కొనసాగండి
+passwordSameError|New password must differ from the temporary password.|नया पासवर्ड अस्थायी पासवर्ड से अलग होना चाहिए।|కొత్త పాస్‌వర్డ్ తాత్కాలिक పాస్‌వర్డ్ కంటే భిన్నంగా ఉండాలి.
+passwordUpdated|Password updated successfully.|पासवर्ड सफलतापूर्वक बदल दिया गया।|పాస్‌వర్డ్ విజయవంతంగా మార్చబడింది.
+changePasswordTitle|Change password|पासवर्ड बदलें|పాస్‌వర్డ్ మార్చండి
+Verified|Approved|स्वीकृत|ఆమోదించబడింది
+Approved|Approved|स्वीकृत|ఆమోదించబడింది
+Pending Verification|Pending Verification|सत्यापन लंबित|ధృవీకరణ పెండింగ్‌లో ఉంది
+Rejected|Rejected|अस्वीकृत|తిరస్కరించబడింది
+requiredWorkerType|Required worker type|आवश्यक कर्मचारी प्रकार|అవసరమైన కార్మికుడి రకం
+rejectionReason|Rejection reason|अस्वीकृति का कारण|తిరస్కరణ కారణం
+complaintProgress|Real-time complaint status|रीयल-टाइम शिकायत स्थिति|రియల్-టైమ్ ఫిర్యాదు స్థితి
+verifyComplaint|Verify complaint|शिकायत सत्यापित करें|ఫిర్యాదును నిర్ధారించండి
+rejectComplaint|Reject complaint|शिकायत अस्वीकार करें|ఫిర్యాదును తిరస్కరించండి
+verifyOrReject|Inspect, Verify / Reject|जाँच, सत्यापन / अस्वीकृति|పరిశీలించి నిర్ధారించండి / తిరస్కరించండి
+availableInWard|Available in complaint ward|वार्ड में उपलब्ध|వార్డులో అందుబాటులో ఉన్నవారు
+otherWards|Other wards (cross-ward)|अन्य वार्ड|ఇతర వార్డులు
+crossWardOverride|Allow cross-ward assignment|अन्य वार्ड असाइनमेंट की अनुमति दें|ఇతర వార్డు కేటాయింపును అనుమతించండి
+assignedWorker|Assigned worker|नियुक्त कर्मचारी|కేటాయించిన కార్మికుడు
+`;
+export const strings = {};
+for (const line of source.trim().split('\n')) {
+  const [key,en,hi,te] = line.split('|');
+  strings[key] = { en, hi, te };
+}

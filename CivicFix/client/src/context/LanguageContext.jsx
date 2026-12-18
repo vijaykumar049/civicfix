@@ -1,0 +1,257 @@
+import { strings } from './strings';
+import labels from './labels.json';
+import React, { createContext, useContext, useState } from 'react';
+
+export const SUPPORTED_LANGUAGES = [
+  { code: 'en', name: 'English', nativeName: 'English', speechLocale: 'en-IN' },
+  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు', speechLocale: 'te-IN' },
+  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', speechLocale: 'hi-IN' },
+];
+
+const STATUS_LABELS = {
+  en: {
+    Submitted: 'Submitted',
+    'Under Review': 'Under Review',
+    Assigned: 'Assigned',
+    'In Progress': 'In Progress',
+    Resolved: 'Resolved',
+    'Citizen Verified': 'Citizen Verified',
+    Reopened: 'Reopened',
+  },
+  te: {
+    Submitted: 'నమోదు చేయబడింది',
+    'Under Review': 'పరిశీలనలో ఉంది',
+    Assigned: 'సిబ్బందికి కేటాయబడింది',
+    'In Progress': 'పని జరుగుతోంది',
+    Resolved: 'పరిష్కరించబడింది',
+    'Citizen Verified': 'పౌరుడు ధృవీకరించారు',
+    Reopened: 'తిరిగి తెరవబడింది',
+  },
+  hi: {
+    Submitted: 'दर्ज किया गया',
+    'Under Review': 'समीक्षाधीन',
+    Assigned: 'कर्मचारी को सौंपा गया',
+    'In Progress': 'कार्य प्रगति पर है',
+    Resolved: 'समाधान हो गया',
+    'Citizen Verified': 'नागरिक द्वारा सत्यापित',
+    Reopened: 'पुनः खोला गया',
+  },
+};
+
+const TRANSLATIONS = {
+  en: {
+    tagline: 'Report. Track. Resolve. Build a Better Society.',
+    heroTitle: 'Better Cities Begin With You',
+    heroSubtitle:
+      'An AI-assisted civic grievance platform connecting citizens, municipal officers, and field workers across Indian villages, towns, and cities.',
+    reportIssue: 'Report an Issue',
+    exploreMap: 'Explore Live Issues',
+    demoMode: 'Interactive Walkthrough',
+    navHome: 'Home',
+    navMap: 'Live Map',
+    navReport: 'Report Issue',
+    navTrack: 'Track',
+    navCommunity: 'Community',
+    navTransparency: 'Transparency',
+    navDashboard: 'Dashboard',
+    signIn: 'Sign In',
+    signUp: 'Sign Up',
+    signOut: 'Sign Out',
+    notifications: 'Notifications',
+    markAllRead: 'Mark all read',
+    noNotifications: 'No notifications yet.',
+    roleIsolatedAuth: 'Role-Isolated Database Authentication',
+    selectLoginPortal: 'Sign In to CivicFix',
+    selectLoginSubtitle:
+      'Only accounts registered and stored in the database can sign in. Choose your category portal or create a new citizen account.',
+    newUserSignUp: 'New User? Create an Account',
+    newUserPrompt: 'New to CivicFix?',
+    switchLoginCategory: 'Switch Login Category',
+    backToSignIn: 'Back to Sign In',
+    createAccountTitle: 'Create Citizen Account',
+    createAccountSubtitle: 'Register with your details to store your credentials securely in the database.',
+    dbCredentialsNotice: 'Access is granted only when your email and password match a registered account stored in the database.',
+    fullName: 'Full Name',
+    cityLabel: 'City',
+    emailLabel: 'Email',
+    phoneOptional: 'Phone (Optional)',
+    preferredLang: 'Preferred Language',
+    passwordLabel: 'Password',
+    confirmPassword: 'Confirm Password',
+    createCitizenAccount: 'Create Citizen Account',
+    creatingAccount: 'Creating Account...',
+    alreadyHaveAccount: 'Already have an account?',
+    verifyingCredentials: 'Verifying Credentials...',
+    portalAccessPolicy: 'Portal Access Policy',
+    quickActions: 'Quick Actions',
+    quickReport: 'Quick Report Issue',
+    quickLocateGps: 'Locate Me (Live GPS)',
+    quickTrackBtn: 'Track Now',
+    quickCommunity: 'Community Support',
+    quickLiveMap: 'Open Live Map',
+    latitude: 'Latitude',
+    longitude: 'Longitude',
+    liveCoordinates: 'Live Coordinates',
+    singleLivePhotoHint: 'Capture 1 live geo-tagged photo using your camera',
+    adminActivityNotices: 'Live Activity Notices',
+    adminOnlyBadge: 'Admin Only Access',
+    portalLanding: 'Home',
+    portalCitizen: 'Citizen Portal',
+    portalOfficer: 'Officer Console',
+    portalWorker: 'Worker Field App',
+    portalAdmin: 'Admin Governance',
+    portalVerification: 'Verification Queue',
+  },
+  te: {
+    tagline: 'నివేదించండి. ట్రాక్ చేయండి. పరిష్కరించండి. మెరుగైన సమాజాన్ని నిర్మించండి.',
+    heroTitle: 'మెరుగైన నగరాలు మీతోనే ప్రారంభమవుతాయి',
+    heroSubtitle:
+      'భారతీయ గ్రామాలు, పట్టణాలు మరియు నగరాల్లో పౌరులు, మున్సిపల్ అధికారులు మరియు క్షేత్ర స్థాయి సిబ్బందిని అనుసంధానించే AI ఆధారిత ప్రజా సమస్యల పరిష్కార వేదిక.',
+    reportIssue: 'సమస్యను నివేదండి',
+    exploreMap: 'లైవ్ మ్యాప్ చూడండి',
+    demoMode: 'లైవ్ వర్క్‌ఫ్లో',
+    navHome: 'హోమ్',
+    navMap: 'లైవ్ మ్యాప్',
+    navReport: 'ఫిర్యాదు చేయండి',
+    navTrack: 'ట్రాక్ చేయండి',
+    navCommunity: 'కమ్యూనిటీ',
+    navTransparency: 'పారదర్శకత',
+    navDashboard: 'డాష్‌బోర్డ్',
+    signIn: 'లాగిన్',
+    signUp: 'సైన్ అప్',
+    signOut: 'లాగౌట్',
+    notifications: 'నోటిఫికేషన్లు',
+    markAllRead: 'అన్నీ చదివినట్లు గుర్తించు',
+    noNotifications: 'ఇంకా నోటిఫికేషన్లు లేవు.',
+    roleIsolatedAuth: 'డేటాబేస్ ఆధారిత పాత్ర ధృవీకరణ',
+    selectLoginPortal: 'CivicFix లో లాగిన్ చేయండి',
+    selectLoginSubtitle:
+      'డేటాబేస్‌లో నమోదైన ఖాతాలకు మాత్రమే ప్రవేశం ఉంటుంది. మీ పోర్టల్ ఎంచుకోండి లేదా కొత్త ఖాతా సృష్టించండి.',
+    newUserSignUp: 'కొత్త వినియోగదారు? ఖాతా సృష్టించండి',
+    newUserPrompt: 'CivicFix లో కొత్తవారా?',
+    switchLoginCategory: 'లాగిన్ విభాగం మార్చండి',
+    backToSignIn: 'లాగిన్‌కు తిరిగి వెళ్ళండి',
+    createAccountTitle: 'పౌర ఖాతా సృష్టించండి',
+    createAccountSubtitle: 'డేటాబేస్‌లో మీ వివరాలను సురక్షితంగా నమోదు చేసుకోండి.',
+    dbCredentialsNotice: 'డేటాబేస్‌లో నిల్వ ఉన్న ఇమెయిల్ మరియు పాస్‌వర్డ్ సరిపోలినప్పుడే ప్రవేశం ఇవ్వబడుతుంది.',
+    fullName: 'పూర్తి పేరు',
+    cityLabel: 'నగరం',
+    emailLabel: 'ఇమెయిల్',
+    phoneOptional: 'ఫోన్ (ఐచ్ఛికం)',
+    preferredLang: 'భాష',
+    passwordLabel: 'పాస్‌వర్డ్',
+    confirmPassword: 'పాస్‌వర్డ్ నిర్ధారించండి',
+    createCitizenAccount: 'ఖాతా సృష్టించండి',
+    creatingAccount: 'ఖాతా సృష్టించబడుతోంది...',
+    alreadyHaveAccount: 'ఇప్పటికే ఖాతా ఉందా?',
+    verifyingCredentials: 'ధృవీకరిస్తోంది...',
+    portalAccessPolicy: 'పోర్టల్ యాక్సెస్ విధానం',
+    quickActions: 'త్వరిత చర్యలు',
+    quickReport: 'త్వరిత ఫిర్యాదు',
+    quickLocateGps: 'లైవ్ GPS స్థానం',
+    quickTrackBtn: 'ట్రాక్ చేయండి',
+    quickCommunity: 'కమ్యూనిటీ మద్దతు',
+    quickLiveMap: 'లైవ్ మ్యాప్ తెరవండి',
+    latitude: 'అక్షాంశం (Lat)',
+    longitude: 'రేఖాంశం (Lng)',
+    liveCoordinates: 'లైవ్ కోఆర్డినేట్లు',
+    singleLivePhotoHint: 'కెమెరాతో 1 లైవ్ ఫోటో మాత్రమే తీయండి',
+    adminActivityNotices: 'లైవ్ కార్యకలాప నోటీసులు',
+    adminOnlyBadge: 'అడ్మిన్ మాత్రమే',
+    portalLanding: 'హోమ్',
+    portalCitizen: 'పౌర పోర్టల్',
+    portalOfficer: 'అధికారి కన్సోల్',
+    portalWorker: 'వర్కర్ యాప్',
+    portalAdmin: 'అడ్మిన్ కన్సోల్',
+    portalVerification: 'వెరిఫికేషన్ క్యూ',
+  },
+  hi: {
+    tagline: 'रिपोर्ट करें। ट्रैक करें। समाधान पाएं। बेहतर समाज बनाएं।',
+    heroTitle: 'बेहतर शहरों की शुरुआत आपसे होती है',
+    heroSubtitle:
+      'भारतीय गांवों, कस्बों और शहरों में नागरिकों, नगर निगम अधिकारियों और फील्ड कर्मियों को जोड़ने वाला AI-सक्षम जन शिकायत समाधान मंच।',
+    reportIssue: 'समस्या दर्ज करें',
+    exploreMap: 'लाइव मैप देखें',
+    demoMode: 'लाइव वर्कफ़्लो',
+    navHome: 'होम',
+    navMap: 'लाइव मैप',
+    navReport: 'शिकायत दर्ज करें',
+    navTrack: 'ट्रैक करें',
+    navCommunity: 'समुदाय',
+    navTransparency: 'पारदर्शिता',
+    navDashboard: 'डैशबोर्ड',
+    signIn: 'लॉगिन',
+    signUp: 'साइन अप',
+    signOut: 'लॉगआउट',
+    notifications: 'सूचनाएं',
+    markAllRead: 'सभी पढ़े हुए चिह्नित करें',
+    noNotifications: 'अभी कोई सूचना नहीं है।',
+    roleIsolatedAuth: 'डेटाबेस आधारित भूमिका प्रमाणीकरण',
+    selectLoginPortal: 'CivicFix में साइन इन करें',
+    selectLoginSubtitle:
+      'केवल डेटाबेस में पंजीकृत खातों को ही प्रवेश मिलता है। अपना पोर्टल चुनें या नया नागरिक खाता बनाएं।',
+    newUserSignUp: 'नए उपयोगकर्ता? खाता बनाएं',
+    newUserPrompt: 'CivicFix पर नए हैं?',
+    switchLoginCategory: 'लॉगिन श्रेणी बदलें',
+    backToSignIn: 'लॉगिन पर वापस जाएं',
+    createAccountTitle: 'नागरिक खाता बनाएं',
+    createAccountSubtitle: 'डेटाबेस में अपनी जानकारी सुरक्षित रूप से दर्ज करें।',
+    dbCredentialsNotice: 'प्रवेश केवल तभी दिया जाता है जब आपका ईमेल और पासवर्ड डेटाबेस में संग्रहीत खाते से मेल खाता हो।',
+    fullName: 'पूरा नाम',
+    cityLabel: 'शहर',
+    emailLabel: 'ईमेल',
+    phoneOptional: 'फ़ोन (वैकल्पिक)',
+    preferredLang: 'पसंदीदा भाषा',
+    passwordLabel: 'पासवर्ड',
+    confirmPassword: 'पासवर्ड की पुष्टि करें',
+    createCitizenAccount: 'नागरिक खाता बनाएं',
+    creatingAccount: 'खाता बन रहा है...',
+    alreadyHaveAccount: 'क्या पहले से खाता है?',
+    verifyingCredentials: 'सत्यापन हो रहा है...',
+    portalAccessPolicy: 'पोर्टल एक्सेस नीति',
+    quickActions: 'त्वरित कार्रवाइयां',
+    quickReport: 'त्वरित शिकायत दर्ज करें',
+    quickLocateGps: 'मेरा लाइव GPS स्थान',
+    quickTrackBtn: 'अभी ट्रैक करें',
+    quickCommunity: 'समुदाय समर्थन',
+    quickLiveMap: 'लाइव मैप खोलें',
+    latitude: 'अक्षांश (Lat)',
+    longitude: 'देशांतर (Lng)',
+    liveCoordinates: 'लाइव निर्देशांक',
+    singleLivePhotoHint: 'कैमरे से केवल 1 लाइव फ़ोटो कैप्चर करें',
+    adminActivityNotices: 'लाइव गतिविधि सूचनाएं',
+    adminOnlyBadge: 'केवल एडमिन एक्सेस',
+    portalLanding: 'होम',
+    portalCitizen: 'नागरिक पोर्टल',
+    portalOfficer: 'अधिकारी कंसोल',
+    portalWorker: 'फ़ील्ड वर्कर ऐप',
+    portalAdmin: 'एडमिन गवर्नेंस',
+    portalVerification: 'सत्यापन कतार',
+  },
+};
+
+const LanguageContext = createContext();
+
+export function LanguageProvider({ children }) {
+  const [lang, setLang] = useState(() => ['en','te','hi'].includes(localStorage.getItem('civicfix_lang')) ? localStorage.getItem('civicfix_lang') : 'en');
+
+  React.useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  const changeLanguage = (next) => {
+    if (!['en','te','hi'].includes(next)) return;
+    setLang(next);
+    localStorage.setItem('civicfix_lang', next);
+  };
+
+  const t = (key) => strings[key]?.[lang] || labels.categories[lang]?.[key] || labels.priority[lang]?.[key] || STATUS_LABELS[lang]?.[key] || TRANSLATIONS[lang]?.[key] || TRANSLATIONS.en[key] || key;
+  const translateStatus = (status) => STATUS_LABELS[lang]?.[status] || status;
+
+  return (
+    <LanguageContext.Provider value={{ lang, changeLanguage, t, translateStatus, supportedLanguages: SUPPORTED_LANGUAGES }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  return useContext(LanguageContext);
+}

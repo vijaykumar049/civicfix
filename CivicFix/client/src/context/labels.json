@@ -1,0 +1,54 @@
+{
+  "categories": {
+    "en": {},
+    "te": {
+      "Potholes": "రోడ్డు గుంతలు",
+      "Damaged roads": "దెబ్బతిన్న రోడ్లు",
+      "Garbage accumulation": "చెత్త పేరుకుపోవడం",
+      "Drainage blockages": "డ్రైనేజీ అడ్డంకులు",
+      "Water leakage": "నీటి లీకేజీ",
+      "Water supply problems": "నీటి సరఫరా సమస్యలు",
+      "Damaged streetlights": "వీధి దీపాల సమస్య",
+      "Public sanitation": "ప్రజా పారిశుధ్యం",
+      "Damaged footpaths": "ఫుట్‌పాత్ నష్టం",
+      "Public infrastructure damage": "ప్రజా మౌలిక సదుపాయాల నష్టం",
+      "Other civic issues": "ఇతర పౌర సమస్యలు"
+    },
+    "hi": {
+      "Potholes": "सड़क के गड्ढे",
+      "Damaged roads": "क्षतिग्रस्त सड़कें",
+      "Garbage accumulation": "कचरा जमाव",
+      "Drainage blockages": "नाली/सीवर रुकावट",
+      "Water leakage": "पानी का रिसाव",
+      "Water supply problems": "जल आपूर्ति समस्या",
+      "Damaged streetlights": "खराब स्ट्रीट लाइट",
+      "Public sanitation": "सार्वजनिक स्वच्छता",
+      "Damaged footpaths": "टूटा फुटपाथ",
+      "Public infrastructure damage": "सार्वजनिक बुनियादी ढांचा क्षति",
+      "Other civic issues": "अन्य नागरिक समस्याएं"
+    }
+  },
+  "priority": {
+    "en": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical",
+      "Emergency": "Emergency"
+    },
+    "te": {
+      "Low": "తక్కువ",
+      "Medium": "మధ్యస్థం",
+      "High": "అధికం",
+      "Critical": "క్లిష్టమైనది",
+      "Emergency": "అత్యవసరం"
+    },
+    "hi": {
+      "Low": "कम",
+      "Medium": "मध्यम",
+      "High": "उच्च",
+      "Critical": "गंभीर",
+      "Emergency": "आपातकालीन"
+    }
+  }
+}
