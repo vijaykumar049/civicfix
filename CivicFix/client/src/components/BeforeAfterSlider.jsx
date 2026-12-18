@@ -1,3 +1,4 @@
+import ProtectedImage from './ProtectedImage';
 import React, { useState } from 'react';
 
 export default function BeforeAfterSlider({
@@ -13,7 +14,7 @@ export default function BeforeAfterSlider({
     <div className={`relative w-full overflow-hidden rounded-2xl select-none bg-slate-900 ${className}`}>
       <div className="relative w-full aspect-[16/10]">
         {/* After image (full width base) */}
-        <img
+        <ProtectedImage
           src={afterImage}
           alt={afterLabel}
           className="absolute inset-0 w-full h-full object-cover"
@@ -25,7 +26,7 @@ export default function BeforeAfterSlider({
           className="absolute inset-0 overflow-hidden"
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
-          <img
+          <ProtectedImage
             src={beforeImage}
             alt={beforeLabel}
             className="w-full h-full object-cover"

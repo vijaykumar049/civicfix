@@ -1,3 +1,4 @@
+import ProtectedImage from '../components/ProtectedImage';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ThumbsUp, MapPin } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function CommunityPage() {
     {!list ? <div className="skeleton h-36"/> : !list.length ? <div className="panel">{t('noPublic')}</div> :
     <div className="grid-two">{list.map(c=><article className="panel stack" key={c._id}>
       <div className="row"><Link className="link" to={'/track/'+c.complaintId}>{c.complaintId}</Link><span className="chip">{t(c.status)}</span></div>
-      {c.images?.[0] && <img className="rounded-lg max-h-56 object-cover" alt={t(c.category)} src={c.images[0].url}/>}
+      {c.images?.[0] && <ProtectedImage className="rounded-lg max-h-56 object-cover" alt={t(c.category)} src={c.images[0].url}/>}
       <h2>{c.title}</h2><p className="muted">{c.description}</p><small>{t(c.category)} · {c.wardName}, {c.city}</small>
       {user.role==='citizen' && <div className="row">
         <button disabled={!!busy || c.userSupported} onClick={()=>vote(c,'support')} className="secondary"><ThumbsUp size={16}/>{t(c.userSupported?'supported':'support')} · {c.supportCount}</button>

@@ -1,3 +1,4 @@
+import ProtectedImage from './ProtectedImage';
 import React, { useMemo, useState } from 'react';
 import { MapPin, Clock, ShieldCheck, Camera } from 'lucide-react';
 import ComplaintMap from './ComplaintMap';
@@ -39,7 +40,7 @@ export default function GeoTaggedImageGallery({
       {/* Main Image with Coordinates Overlay */}
       {activeImage && (
         <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900">
-          <img
+          <ProtectedImage
             src={activeImage.url}
             alt={activeImage.caption || `Complaint evidence ${complaintCode}`}
             className="w-full h-64 sm:h-72 object-cover"
@@ -104,7 +105,7 @@ export default function GeoTaggedImageGallery({
                 i === selectedIdx ? 'border-[#2563EB] ring-2 ring-blue-500/30' : 'border-slate-200 dark:border-slate-700'
               }`}
             >
-              <img src={img.url} alt={`Evidence ${i + 1}`} className="w-full h-20 object-cover" />
+              <ProtectedImage src={img.url} alt={`Evidence ${i + 1}`} className="w-full h-20 object-cover" />
               {img.geoTag?.lat !== null && img.geoTag?.lat !== undefined && (
                 <div className="absolute bottom-0 inset-x-0 bg-slate-950/80 text-emerald-300 text-[9px] font-mono px-1.5 py-0.5 truncate">
                   {Number(img.geoTag.lat).toFixed(4)}, {Number(img.geoTag.lng).toFixed(4)}

@@ -1,3 +1,4 @@
+import ProtectedImage from '../components/ProtectedImage';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, AlertTriangle, CheckCircle2, UserCheck, Clock, Flag, ScanSearch, ShieldCheck, ShieldAlert, Eye, XCircle, MapPin, Bell, CheckCheck } from 'lucide-react';
@@ -580,7 +581,7 @@ export default function OfficerDashboard() {
                 </div>
                 <div className="space-y-2">
                   {inspectComplaint.images?.[0]?.url && (
-                    <img
+                    <ProtectedImage
                       src={inspectComplaint.images[0].url}
                       alt={inspectComplaint.category}
                       className="w-full h-40 object-cover rounded-xl bg-slate-950"
@@ -704,7 +705,7 @@ export default function OfficerDashboard() {
                 afterImage={completionComplaint.resolutionImages[completionComplaint.resolutionImages.length - 1].url}
               />
             ) : completionComplaint.resolutionImages?.length > 0 ? (
-              <img
+              <ProtectedImage
                 src={completionComplaint.resolutionImages[completionComplaint.resolutionImages.length - 1].url}
                 alt="Completion proof"
                 className="w-full max-h-72 object-contain rounded-xl bg-slate-950"

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { v2 as cloudinary } from 'cloudinary';
 import { Attachment } from '../models/index.js';
 import { analyzeImageAuthenticity } from './imageVerificationService.js';
@@ -170,7 +171,19 @@ export async function storeUploadedImage(
   let publicId = '';
   let storageProvider = 'local';
 
-  if (isCloudinaryConfigured() && !skipGeoExif && !hasExifGeoTag) {
+  if (process.env.NODE_ENV === 'production') {
+    // Keep authenticated evidence in the persistent database, never on an ephemeral host disk.
+    const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'civicfixEvidence' });
+    const stream = bucket.openUploadStream(randomName, { metadata: { mimeType: file.mimetype } });
+    await new Promise((resolve, reject) => {
+      stream.once('error', reject);
+      stream.once('finish', resolve);
+      stream.end(finalBuffer);
+    });
+    url = `/uploads/${randomName}`;
+    publicId = String(stream.id);
+    storageProvider = 'gridfs';
+  } else if (isCloudinaryConfigured() && !skipGeoExif && !hasExifGeoTag) {
     cloudinary.config({
       cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
       api_key: process.env.CLOUDINARY_API_KEY,

@@ -1,3 +1,4 @@
+import ProtectedImage from '../components/ProtectedImage';
 import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
@@ -135,7 +136,7 @@ export default function TrackComplaintPage() {
       </div>
       <section className="panel stack">
         {image && <><h2>{t('photo')}</h2>
-          {after ? <BeforeAfterSlider beforeImage={image.url} afterImage={after.url}/> : <img className="w-full rounded-xl object-contain bg-slate-950 max-h-[360px]" src={image.url} alt={t(c.category)}/>}
+          {after ? <BeforeAfterSlider beforeImage={image.url} afterImage={after.url}/> : <ProtectedImage className="w-full rounded-xl object-contain bg-slate-950 max-h-[360px]" src={image.url} alt={t(c.category)}/>}
           <Coordinates position={image.geoTag}/>{image.geoTag?.capturedAt && <small>{new Date(image.geoTag.capturedAt).toLocaleString(lang+'-IN')}</small>}</>}
         <h2>{t('reportLocation')}</h2><p>{c.address}</p>
         {c.submissionMetadata?.capturedPlace?.nearestLandmark && (

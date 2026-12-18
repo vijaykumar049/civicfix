@@ -1,3 +1,4 @@
+import ProtectedImage from '../components/ProtectedImage';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Camera, LocateFixed, Map, Users, Search, ArrowRight, ClipboardList, MapPin } from 'lucide-react';
@@ -62,7 +63,7 @@ export default function CitizenDashboard() {
           const [lng,lat] = c.location.coordinates;
           const review = c.validationResult?.status;
           return <Link className="report-link" key={c._id} to={'/track/' + c.complaintId}>
-            {c.images?.[0] && <img src={c.images[0].url} alt={t(c.category)}/>}
+            {c.images?.[0] && <ProtectedImage src={c.images[0].url} alt={t(c.category)}/>}
             <div className="flex-1 min-w-[145px]"><small>{c.complaintId} · {new Date(c.createdAt).toLocaleDateString(lang+'-IN')}</small>
               <h3 className="mb-1">{c.title}</h3><Coordinates position={{lat,lng}}/></div>
             <span className={'chip ' + (c.status === 'Under Review' ? 'pending' : c.status === 'Rejected' ? 'bad' : '')}>{t(review === 'MORE_INFO_REQUESTED' ? 'attention' : c.status === 'Rejected' || review === 'REJECTED' ? 'rejected' : c.status)}</span>

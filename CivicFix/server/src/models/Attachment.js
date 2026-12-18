@@ -30,7 +30,7 @@ const attachmentSchema = new mongoose.Schema(
     },
     storageProvider: {
       type: String,
-      enum: ['cloudinary', 'local', 'demo_svg'],
+      enum: ['cloudinary', 'local', 'demo_svg', 'gridfs'],
       default: 'local',
     },
     mimeType: {

@@ -1,3 +1,4 @@
+import ProtectedImage from '../components/ProtectedImage';
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { RotateCw, Check, MessageCircle, X } from 'lucide-react';
@@ -62,7 +63,7 @@ export default function VerificationQueuePage() {
           <div className="row"><strong>{c.complaintId}</strong><Link className="link" to={'/track/'+c.complaintId}>{t('viewTimeline')}</Link></div>
           <h2 className="break-words">{c.title}</h2><p className="break-words">{c.description}</p>
           <small>{t(c.category)} · {c.citizenId?.name} · {new Date(c.createdAt).toLocaleString()}</small>
-          {image && <><img src={image.url} alt={t(c.category)} className="rounded-xl max-h-[380px] object-contain bg-slate-950"/>
+          {image && <><ProtectedImage src={image.url} alt={t(c.category)} className="rounded-xl max-h-[380px] object-contain bg-slate-950"/>
             <Coordinates position={image.geoTag}/></>}
           <p>{c.address}</p>
           <Coordinates position={c.submissionMetadata?.submitLocation}/>

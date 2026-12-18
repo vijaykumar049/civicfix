@@ -1,4 +1,5 @@
 import path from 'path';
+import mongoose from 'mongoose';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -65,6 +66,7 @@ export function createApp() {
     try {
       const key = '/uploads' + req.path;
       const att = await Attachment.findOne({ url: key }).lean();
+      req.civicfixAttachment = att;
       const elevated = req.user.role === 'admin';
       if (att && (elevated || String(att.uploadedBy) === String(req.user._id))) return next();
       const query = att?.complaintId ? { _id: att.complaintId } : { 'voiceMetadata.audioUrl': key };
@@ -75,6 +77,29 @@ export function createApp() {
       if (member || (att && report && !report.isResidentialPrivacyProtected &&
         ['AUTO_APPROVED','MANUALLY_APPROVED'].includes(report.validationResult?.status))) return next();
       return res.sendStatus(404);
+    } catch (error) { next(error); }
+  }, async (req, res, next) => {
+    // This runs only after the existing attachment/complaint access checks.
+    const att = req.civicfixAttachment;
+    if (att?.storageProvider !== 'gridfs') return next();
+    if (!['GET', 'HEAD'].includes(req.method)) return res.sendStatus(405);
+    try {
+      if (!mongoose.mongo.ObjectId.isValid(att.publicId)) return res.sendStatus(404);
+      const id = new mongoose.mongo.ObjectId(att.publicId);
+      const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'civicfixEvidence' });
+      const file = await bucket.find({ _id: id }).limit(1).next();
+      if (!file) return res.sendStatus(404);
+      res.set('Content-Type', att.mimeType || 'application/octet-stream');
+      res.set('Content-Length', String(file.length));
+      res.set('Cache-Control', 'private, no-store');
+      if (req.method === 'HEAD') return res.end();
+      const stream = bucket.openDownloadStream(id);
+      stream.once('error', (err) => {
+        if (res.headersSent) res.destroy(err);
+        else next(err);
+      });
+      res.once('close', () => stream.destroy());
+      stream.pipe(res);
     } catch (error) { next(error); }
   }, express.static(UPLOADS_DIR, { dotfiles: 'deny', index: false }));
 
