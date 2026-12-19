@@ -67,13 +67,16 @@ export function createApp() {
       const key = '/uploads' + req.path;
       const att = await Attachment.findOne({ url: key }).lean();
       req.civicfixAttachment = att;
+      // Match the role protections used by the dashboards themselves.
+      if (req.user.mustChangePassword) return res.status(403).json({ error: 'Change your temporary password first.' });
       const elevated = req.user.role === 'admin';
       if (att && (elevated || String(att.uploadedBy) === String(req.user._id))) return next();
       const query = att?.complaintId ? { _id: att.complaintId } : { 'voiceMetadata.audioUrl': key };
       const report = await Complaint.findOne(query).select('citizenId assignedWorkerId departmentId isResidentialPrivacyProtected validationResult.status').lean();
       const member = report && (elevated || String(report.citizenId) === String(req.user._id) ||
         String(report.assignedWorkerId) === String(req.user._id) ||
-        (req.user.role === 'officer' && req.user.departmentId && String(report.departmentId) === String(req.user.departmentId._id)));
+        // The single municipal officer oversees all complaints, regardless of department.
+        req.user.role === 'officer');
       if (member || (att && report && !report.isResidentialPrivacyProtected &&
         ['AUTO_APPROVED','MANUALLY_APPROVED'].includes(report.validationResult?.status))) return next();
       return res.sendStatus(404);

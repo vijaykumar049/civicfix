@@ -100,6 +100,28 @@ test('API cannot substitute another category, photo, account, GPS fix, or fake a
   }
   assert.ok(!JSON.stringify(notices).includes(password));
 });
+test('Municipal officer without department can view linked complaint evidence only', async () => {
+  const officerUser = await User.create({
+    name: 'Municipal Photo Reviewer', email: 'photo-officer@example.test', role: 'officer',
+    passwordHash: await User.hashPassword(password), departmentId: null, mustChangePassword: false,
+  });
+  const login = await request(app).post('/api/auth/login/officer').send({ email: officerUser.email, password });
+  assert.equal(login.status, 200);
+  const officer = login.body;
+  const report = await Complaint.findOne({ citizenId: alice.user.id });
+  assert.ok(report?.images?.[0]?.url);
+  const url = report.images[0].url;
+  // Officer overview already grants access to all these complaints, including pending reviews.
+  assert.equal((await auth(request(app).get('/api/officer/overview'),officer)).status, 200);
+  const media = await auth(request(app).get(url),officer);
+  assert.equal(media.status,200);
+  assert.ok(media.headers['content-type']?.startsWith('image/'));
+  assert.equal((await auth(request(app).get(url),bob)).status,404);
+  const unpublished = await uploadFrame(app,alice.token,'Potholes',lat,lng);
+  assert.equal((await auth(request(app).get(unpublished.url),officer)).status,404);
+  await User.updateOne({_id:officerUser._id},{mustChangePassword:true});
+  assert.equal((await auth(request(app).get(url),officer)).status,403);
+});
 test('Logout, deactivation and account removal revoke sessions', async () => {
   const me = who => auth(request(app).get('/api/auth/me'),who);
   assert.equal((await me(alice)).status,200);
