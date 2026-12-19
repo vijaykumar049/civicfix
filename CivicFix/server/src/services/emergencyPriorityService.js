@@ -1,4 +1,3 @@
-import { getGeminiModel } from '../config/gemini.js';
 import { User } from '../models/index.js';
 import { notifyUser, broadcastComplaintEvent } from './notificationService.js';
 import { recordAudit } from './auditService.js';
@@ -41,45 +40,6 @@ export async function detectEmergencyPriority({
     .filter(Boolean)
     .join(' ');
   const combined = `${title} ${description} ${category} ${visionReasons}`.trim();
-
-  // Optional Gemini Vision/NLP emergency check
-  const model = combined.length > 0 ? getGeminiModel() : null;
-  if (model) {
-    try {
-      const prompt = `Assess the public safety urgency of this civic complaint.
-Return strict JSON ONLY:
-{
-  "priority": "Low" | "Medium" | "High" | "Emergency",
-  "isEmergency": boolean,
-  "reasoning": "1 concise sentence explaining urgency",
-  "signals": ["short signal 1"]
-}
-Only classify as "Emergency" for immediate life/safety hazards (live wire, gas leak, open manhole, flooding, fire hazard, collapse risk, toxic spill).
-Complaint category: "${category}"
-Title: "${title}"
-Description: "${description}"`;
-
-      const parts = [prompt];
-      for (const img of imageBuffers.slice(0, 1)) {
-        if (img?.buffer && img?.mimetype) {
-          parts.push({ inlineData: { data: img.buffer.toString('base64'), mimeType: img.mimetype } });
-        }
-      }
-      const res = await model.generateContent(parts);
-      const parsed = JSON.parse(res.response.text().replace(/```json|```/g, '').trim());
-      if (['Low', 'Medium', 'High', 'Emergency'].includes(parsed.priority)) {
-        return {
-          priority: parsed.priority,
-          isEmergency: Boolean(parsed.isEmergency || parsed.priority === 'Emergency'),
-          reasoning: String(parsed.reasoning || 'AI emergency triage assessment completed.'),
-          signals: Array.isArray(parsed.signals) ? parsed.signals.slice(0, 5) : [],
-          provider: 'gemini',
-        };
-      }
-    } catch (err) {
-      console.warn('[EmergencyAI] Gemini fallback to deterministic hazard engine:', err.message);
-    }
-  }
 
   // Deterministic multilingual hazard analysis
   const emergencyHits = EMERGENCY_HAZARD_RULES.filter((r) => r.pattern.test(combined));

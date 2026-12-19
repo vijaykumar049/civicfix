@@ -5,7 +5,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import { SERVER_ENV_PATH } from './config/paths.js';
 import { resolveSession, getJwtSecret } from './middleware/auth.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
-import { checkGeminiConnection } from './config/gemini.js';
+import { generateCivicBotReply } from './services/aiService.js';
 import { seedDatabase } from './seeds/seedData.js';
 import { createApp } from './app.js';
 import { setSocketIO } from './services/notificationService.js';
@@ -60,7 +60,12 @@ async function startServer() {
 
   server.listen(PORT, () => {
     console.log(`[CivicFix Server] Listening on http://localhost:${PORT}`);
-    if (process.env.NODE_ENV === 'production') void checkGeminiConnection();
+    generateCivicBotReply({ message: 'How to report a complaint?', language: 'en' })
+      .then(result => {
+        if (result.provider !== 'civicfix_local_nlp' || !result.reply) throw new Error('Missing local reply');
+        console.info('[LocalAI] CivicBot local processing check passed.');
+      })
+      .catch(() => console.warn('[LocalAI] CivicBot local processing check failed.'));
     startEscalationScheduler().catch((err) => console.warn('[EscalationScheduler] Init failed:', err.message));
   });
 }

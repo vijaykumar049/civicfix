@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { getGeminiModel } from '../config/gemini.js';
 import { detectLanguage, analyzeComplaintWithAI } from './aiService.js';
 import { localizeStatus, localizePriority, localizeCategory } from '../config/languages.js';
 import { AUDIO_UPLOADS_DIR } from '../config/paths.js';
@@ -101,7 +100,7 @@ export async function storeVoiceAudio(file) {
 
 /**
  * Translates citizen grievance text from any supported language into English (admin language),
- * preserving original text. Uses Gemini when GEMINI_API_KEY is configured, otherwise deterministic lexicon.
+ * preserving original text. Uses a local civic lexicon; translation is approximate.
  */
 export async function translateTextToEnglish({ text = '', sourceLanguage = 'auto' }) {
   const clean = String(text || '').trim();
@@ -124,27 +123,6 @@ export async function translateTextToEnglish({ text = '', sourceLanguage = 'auto
     };
   }
 
-  const translateModel = getGeminiModel();
-  if (translateModel) {
-    try {
-      const prompt = `Translate this citizen civic complaint from language "${detected}" to clear natural English for municipal officers.
-Return ONLY the English translation text (no quotes, no preamble):
-"${clean}"`;
-      const result = await translateModel.generateContent(prompt);
-      const translated = result.response.text().trim();
-      if (translated) {
-        return {
-          originalText: clean,
-          originalLanguage: detected,
-          translatedEnglishText: translated,
-          provider: 'gemini_translate',
-        };
-      }
-    } catch (err) {
-      console.warn('[Translate] Gemini translate fallback:', err.message);
-    }
-  }
-
   // Deterministic lexicon translation fallback for Telugu & Hindi
   let working = clean;
   const pairs = LEXICON_TO_EN[detected] || [...LEXICON_TO_EN.te, ...LEXICON_TO_EN.hi];
@@ -160,7 +138,7 @@ Return ONLY the English translation text (no quotes, no preamble):
   const asciiOnly = working.replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim();
   const translatedEnglishText =
     matchedTerms.length > 0
-      ? `${asciiOnly || matchedTerms.join(', ')} [Auto-translated from ${detected.toUpperCase()}]`
+      ? `${asciiOnly || matchedTerms.join(', ')} [Approximate local translation from ${detected.toUpperCase()}; verify original]`
       : `Civic complaint reported in ${detected.toUpperCase()}: "${clean}"`;
 
   return {
@@ -168,13 +146,14 @@ Return ONLY the English translation text (no quotes, no preamble):
     originalLanguage: detected,
     translatedEnglishText,
     provider: 'lexicon_fallback',
+    requiresHumanReview: true,
   };
 }
 
 /**
  * Processes voice recording + optional browser transcript:
  * 1. Stores audio recording
- * 2. Transcribes audio via Gemini STT if transcript not supplied and GEMINI_API_KEY is set
+ * 2. Uses browser-provided transcript; otherwise requests manual transcription
  * 3. Translates to English admin language while preserving original text
  * 4. Runs AI triage to auto-fill category, title, description & priority
  */
@@ -191,23 +170,6 @@ export async function processVoiceComplaintIntake({
 
   let finalTranscript = String(transcript || '').trim();
   let sttProvider = finalTranscript ? 'web_speech_api' : 'none';
-
-  const sttModel = !finalTranscript && audioFile?.buffer ? getGeminiModel() : null;
-  if (sttModel) {
-    try {
-      const prompt = `Transcribe this citizen voice recording accurately in its spoken language (${
-        language === 'auto' ? 'auto-detect English/Telugu/Hindi' : language
-      }). Return ONLY the transcript text.`;
-      const res = await sttModel.generateContent([
-        prompt,
-        { inlineData: { data: audioFile.buffer.toString('base64'), mimeType: audioFile.mimetype || 'audio/webm' } },
-      ]);
-      finalTranscript = res.response.text().trim();
-      sttProvider = 'gemini_stt';
-    } catch (err) {
-      console.warn('[VoiceSTT] Gemini STT failed:', err.message);
-    }
-  }
 
   const trans = await translateTextToEnglish({
     text: finalTranscript,
@@ -229,6 +191,8 @@ export async function processVoiceComplaintIntake({
     audioMimeType: storedAudio?.mimeType || '',
     durationSeconds: durationSeconds !== null ? Number(durationSeconds) : null,
     sttProvider,
+    requiresTranscript: !finalTranscript,
+    transcriptionNote: finalTranscript ? '' : 'No speech transcript was supplied. Please type or review the complaint description before submission.',
     originalLanguage: trans.originalLanguage,
     originalText: trans.originalText,
     translatedEnglishText: trans.translatedEnglishText,

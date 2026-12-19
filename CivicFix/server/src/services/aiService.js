@@ -1,4 +1,3 @@
-import { generateWithGeminiFallback, getGeminiModel } from '../config/gemini.js';
 import { AIAnalysis, Complaint, Department } from '../models/index.js';
 import { COMPLAINT_CATEGORIES } from '../models/Complaint.js';
 import { analyzeImageAuthenticity } from './imageVerificationService.js';
@@ -271,50 +270,7 @@ export async function analyzeComplaintWithAI({
   let generatedTitle = title;
   let generatedDescription = text;
 
-  // Optional live Gemini API analysis if GEMINI_API_KEY is configured
-  const model = getGeminiModel();
-  if (model) {
-    try {
-      const prompt = `You are an advisory civic complaint triage assistant for Indian municipalities.
-Analyze the complaint text/image and return strict JSON ONLY with keys:
-"category" (one of: ${COMPLAINT_CATEGORIES.join(', ')}),
-"priority" (one of: Low, Medium, High, Critical),
-"departmentCode" (one of: ROADS, SANITATION, DRAINAGE, WATER, ELECTRICAL, INFRA, GENERAL),
-"generatedTitle" (max 80 chars, concise),
-"generatedDescription" (max 250 chars, factual),
-"confidence" (number 0.5-0.98),
-"explanation" (1 sentence explaining why, clearly advisory).
-Input text (${detectedLanguage}): "${combined}"
-Address: "${address}"`;
-
-      const parts = [prompt];
-      for (const img of imageBuffers.slice(0, 2)) {
-        if (img?.buffer && img?.mimetype) {
-          parts.push({
-            inlineData: {
-              data: img.buffer.toString('base64'),
-              mimeType: img.mimetype,
-            },
-          });
-        }
-      }
-      const result = await model.generateContent(parts);
-      const raw = result.response.text().replace(/```json|```/g, '').trim();
-      const parsed = JSON.parse(raw);
-      if (COMPLAINT_CATEGORIES.includes(parsed.category)) suggestedCategory = parsed.category;
-      if (['Low', 'Medium', 'High', 'Critical'].includes(parsed.priority)) suggestedPriority = parsed.priority;
-      if (parsed.departmentCode) suggestedDepartmentCode = parsed.departmentCode;
-      if (parsed.generatedTitle) generatedTitle = parsed.generatedTitle;
-      if (parsed.generatedDescription) generatedDescription = parsed.generatedDescription;
-      if (typeof parsed.confidence === 'number') confidenceScore = Math.min(0.98, Math.max(0.5, parsed.confidence));
-      if (parsed.explanation) explanation = parsed.explanation;
-      provider = 'gemini';
-    } catch (err) {
-      console.warn('[AI] Gemini API fallback to local NLP engine:', err.message);
-    }
-  }
-
-  // Deterministic multilingual NLP classification when Gemini isn't active or as verification
+  // Local multilingual NLP classification (advisory only).
   if (provider === 'civicfix_local_nlp') {
     const lower = combined.toLowerCase();
     let bestMatch = null;
@@ -504,63 +460,20 @@ export async function generateCivicBotReply({ message = '', language = 'auto', u
     };
   }
 
-  // Full Gemini AI assistant: answers ANY user question naturally, plus knows CivicFix features
-  if (process.env.GEMINI_API_KEY?.trim()) {
-    try {
-      const depts = await Department.find().select('name code categories').lean();
-      const deptSummary = depts
-        .map((d) => `${d.code} (${d.name}): ${(d.categories || []).join(', ')}`)
-        .join('; ');
-      const targetLangLabel =
-        language === 'auto'
-          ? 'the same language as the user message (English, Telugu, Hindi, or whatever language they wrote in)'
-          : lang === 'te'
-          ? 'Telugu (తెలుగు)'
-          : lang === 'hi'
-          ? 'Hindi (हिन्दी)'
-          : 'English';
-
-      const systemInstruction = `You are CivicBot, a friendly, capable Gemini AI assistant built into the CivicFix app.
-Answer ANY question the user asks clearly, accurately, and helpfully — just like Gemini AI (general knowledge, everyday questions, science, technology, coding, writing, safety advice, local information, or municipal civic issues).
-Reply in ${targetLangLabel}.
-
-When the user asks specifically about CivicFix, use these accurate details (and never fabricate a CFX-... complaint status):
-- CivicFix categories (11): ${COMPLAINT_CATEGORIES.join(', ')}.
-- Municipal departments: ${deptSummary || 'Roads, Sanitation, Drainage, Water, Electrical, Infrastructure, General'}.
-- Reporting flow: Open Report an issue (/report), select category and describe the issue, grant live GPS location, capture one live camera photo, accept consent, and submit for a tracking ID (CFX-...).
-- Tracking flow: Open Track Complaint (/track) or paste a CFX-... ID here. Stages: Submitted -> Under Review -> Assigned -> In Progress -> Resolved -> Citizen Verified.`;
-
-      const contents = [];
-      if (Array.isArray(history)) {
-        for (const h of history.slice(-8)) {
-          if (!h || typeof h.text !== 'string' || !h.text.trim()) continue;
-          const role = h.role === 'user' ? 'user' : 'model';
-          if (contents.length === 0 && role !== 'user') continue;
-          if (contents.length > 0 && contents[contents.length - 1].role === role) continue;
-          contents.push({ role, parts: [{ text: h.text.trim().slice(0, 1200) }] });
-        }
-      }
-      if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
-        contents.pop();
-      }
-      contents.push({ role: 'user', parts: [{ text: trimmed.slice(0, 2000) }] });
-
-      const res = await generateWithGeminiFallback(
-        { contents },
-        { systemInstruction }
-      );
-      const replyText = res?.response?.text()?.trim() || '';
-      if (replyText) {
-        return {
-          reply: replyText,
-          language: lang,
-          provider: 'gemini',
-          suggestedActions: inferSuggestedActions(trimmed, replyText),
-        };
-      }
-    } catch (err) {
-      console.warn('[CivicBot] Gemini fallback to deterministic replies:', err.message);
-    }
+  // CivicBot works without a cloud provider. All guidance is limited to CivicFix.
+  if (/\b(map|gps|location|camera|photo|image|upload|permission)\b|మ్యాప్|లొకేషన్|ఫోటో|कैमरा|लोकेशन|फ़ोटो/.test(lower) && !/report|submit|ఫిర్యాదు|शिकायत/.test(lower)) {
+    const isMap = /\bmap\b|మ్యాప్|नक्शा/.test(lower);
+    const replies = isMap ? {
+      en: 'Open the Live Map to explore reported civic issues. Enable location access to view your current area.',
+      te: 'ప్రజా సమస్యలను చూడటానికి Live Map తెరవండి. మీ ప్రాంతాన్ని చూడటానికి లొకేషన్ అనుమతి ఇవ్వండి.',
+      hi: 'नागरिक समस्याएँ देखने के लिए Live Map खोलें। अपना क्षेत्र देखने के लिए लोकेशन की अनुमति दें।',
+    } : {
+      en: 'For a complaint, allow live GPS and camera access, capture a fresh photo of the actual issue, and check that the location is correct. Uncertain image evidence is sent for manual review.',
+      te: 'ఫిర్యాదు కోసం లైవ్ GPS మరియు కెమెరా అనుమతులు ఇవ్వండి. నిజమైన సమస్యను ఫోటో తీసి లొకేషన్ సరిచూడండి. సందేహాస్పద చిత్రాలను అధికారి పరిశీలిస్తారు.',
+      hi: 'शिकायत के लिए लाइव GPS और कैमरा की अनुमति दें, वास्तविक समस्या की नई फ़ोटो लें और स्थान की जाँच करें। संदिग्ध फ़ोटो की मानवीय समीक्षा होती है।',
+    };
+    return { reply: replies[lang] || replies.en, language: lang, provider: 'civicfix_local_nlp',
+      suggestedActions: [{ label: isMap ? 'Live Map' : 'Report an Issue', path: isMap ? '/map' : '/report' }] };
   }
 
   // Category / department guidance
@@ -577,6 +490,7 @@ When the user asks specifically about CivicFix, use these accurate details (and 
     return {
       reply: replies[lang] || replies.en,
       language: lang,
+      provider: 'civicfix_local_nlp',
       suggestedActions: [{ label: 'Report an Issue', path: '/report' }],
     };
   }
@@ -590,6 +504,7 @@ When the user asks specifically about CivicFix, use these accurate details (and 
     return {
       reply: replies[lang] || replies.en,
       language: lang,
+      provider: 'civicfix_local_nlp',
       suggestedActions: [{ label: 'Track Complaint', path: '/track' }],
     };
   }
@@ -603,6 +518,7 @@ When the user asks specifically about CivicFix, use these accurate details (and 
     return {
       reply: replies[lang] || replies.en,
       language: lang,
+      provider: 'civicfix_local_nlp',
       suggestedActions: [{ label: 'Explore Live Map', path: '/map' }],
     };
   }
@@ -619,18 +535,20 @@ When the user asks specifically about CivicFix, use these accurate details (and 
     return {
       reply: replies[lang] || replies.en,
       language: lang,
+      provider: 'civicfix_local_nlp',
       suggestedActions: [{ label: 'Report This Issue', path: '/report' }],
     };
   }
 
   const fallback = {
-    en: 'Hello! I am **CivicBot**, your CivicFix assistant (English, తెలుగు, हिन्दी). I can help you register a complaint, explain categories, suggest departments, or check a tracking ID like `CFX-AP-2026-0001`. Note: I only provide verified platform data and never invent government policies or commitments.',
+    en: 'Hello! I am **CivicBot**, your CivicFix assistant (English, తెలుగు, हिन्दी). I can help you register a complaint, explain categories, suggest departments, or check a tracking ID like `CFX-AP-2026-0001`. I use local civic rules, not a general-purpose chatbot, and never invent complaint statuses or government commitments.',
     te: 'నమస్కారం! నేను **CivicBot**. ఫిర్యాదు నమోదు చేయడం, విభాగాలను సూచించడం లేదా `CFX-AP-2026-0001` వంటి ట్రాకింగ్ ID స్థితిని తనిఖీ చేయడంలో నేను సహాయం చేస్తాను.',
     hi: 'नमस्ते! मैं **CivicBot** हूँ। मैं शिकायत दर्ज करने, विभाग की जानकारी देने या `CFX-AP-2026-0001` जैसी ट्रैकिंग आईडी की स्थिति जांचने में आपकी मदद कर सकता हूँ।',
   };
   return {
     reply: fallback[lang] || fallback.en,
     language: lang,
+      provider: 'civicfix_local_nlp',
     suggestedActions: [
       { label: 'Report Issue', path: '/report' },
       { label: 'Track Complaint', path: '/track' },
