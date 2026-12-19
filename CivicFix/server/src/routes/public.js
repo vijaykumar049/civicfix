@@ -12,9 +12,9 @@ const router = express.Router();
 // Client-side Google Maps JavaScript API configuration.
 // Browser keys are inherently public; restrict them by HTTP referrer in Google Cloud.
 router.get('/maps-config', (_req, res) => {
-  const apiKey = (process.env.GOOGLE_MAPS_BROWSER_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '').trim();
+  const apiKey = (process.env.GOOGLE_MAPS_BROWSER_API_KEY || '').trim();
   res.json({
-    provider: apiKey ? 'google' : 'none',
+    provider: apiKey ? 'google' : 'openstreetmap',
     apiKey,
   });
 });

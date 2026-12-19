@@ -6,10 +6,10 @@ let configPromise = null;
 
 function fetchMapsConfig() {
   if (!configPromise) {
-    configPromise = api
-      .get('/public/maps-config')
+    configPromise = api.get('/public/maps-config', { timeout: 8000 })
       .then(({ data }) => ({ apiKey: String(data?.apiKey || '').trim() }))
-      .catch(() => ({ apiKey: '' }));
+      .catch(() => ({ apiKey: '' }))
+      .finally(() => { configPromise = null; });
   }
   return configPromise;
 }
@@ -26,9 +26,7 @@ export default function useGoogleMapsConfig() {
       if (cancelled) return;
       setConfig(apiKey ? { status: 'ready', apiKey } : { status: 'missing', apiKey: '' });
     });
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
   return config;

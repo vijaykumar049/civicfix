@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import useGoogleMapsConfig from '../hooks/useGoogleMapsConfig';
 import { hasGoogleMapsAuthFailed, loadGoogleMaps, subscribeMapsAuthFailure } from '../services/googleMapsLoader';
 import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '../utils/mapMarkers';
+import FallbackComplaintMap from './FallbackComplaintMap';
 import ComplaintMarkersLayer from './map/ComplaintMarkersLayer';
 import SelectedLocationLayer from './map/SelectedLocationLayer';
 
@@ -39,6 +40,7 @@ export default function ComplaintMap({
   const [maps, setMaps] = useState(null);
   const [map, setMap] = useState(null);
   const [mapsError, setMapsError] = useState('');
+  const [manualFallback, setManualFallback] = useState(false);
   const [hoverCoords, setHoverCoords] = useState(null);
 
   const containerRef = useRef(null);
@@ -78,7 +80,7 @@ export default function ComplaintMap({
 
   // Create the map instance once the API is available.
   useEffect(() => {
-    if (!maps || !containerRef.current) return undefined;
+    if (!maps || mapsError || manualFallback || !containerRef.current) { mapRef.current = null; setMap(null); return undefined; }
 
     let instance = mapRef.current;
     if (!instance) {
@@ -116,7 +118,7 @@ export default function ComplaintMap({
     };
     // Map creation is intentionally tied to the API availability only; prop changes use the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [maps]);
+  }, [maps, mapsError, manualFallback]);
 
   // Recenter whenever the requested center or zoom changes.
   useEffect(() => {
@@ -140,11 +142,17 @@ export default function ComplaintMap({
     ? { lat: Number(selectedPosition.lat), lng: Number(selectedPosition.lng) }
     : hoverCoords || resolveCenter(centerLat, centerLng);
 
+  if (mapsError || manualFallback) return <FallbackComplaintMap complaints={complaints} center={center} zoom={zoom}
+    heightClass={heightClass} showHeatmap={showHeatmap} showClusters={showClusters} selectable={selectable}
+    selectedPosition={selectedPosition} accuracyRadiusMeters={accuracyRadiusMeters} onSelectLocation={onSelectLocation}
+    onOpenTimeline={openTimeline} onUseGoogle={manualFallback && !mapsError ? () => setManualFallback(false) : null} t={t} />;
+
   return (
     <div
       className={`w-full ${heightClass} rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 relative bg-[#d4e5e0]`}
     >
       <div ref={containerRef} className="civicfix-map relative z-0 w-full h-full" />
+      <button type="button" onClick={() => setManualFallback(true)} className="absolute top-3 right-3 z-[500] rounded-md bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow">Use OpenStreetMap</button>
 
       {map && maps && (
         <>
