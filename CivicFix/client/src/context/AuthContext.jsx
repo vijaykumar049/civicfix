@@ -61,8 +61,9 @@ export function AuthProvider({ children }) {
   }, [lang]);
 
   useEffect(() => {
-    if (!user?.id || !token()) return;
-    const socket = io(import.meta.env.VITE_SOCKET_URL || window.location.origin, { auth: { token: token() } });
+    if (!user?.id || !token() || user.mustChangePassword) return;
+    const apiOrigin = new URL(api.defaults.baseURL || '/api', window.location.origin).origin;
+    const socket = io(import.meta.env.VITE_SOCKET_URL || apiOrigin, { auth: { token: token() } });
     fetchNotifications();
     socket.on('connect', fetchNotifications);
     socket.on('notification:new', n => {
@@ -79,7 +80,7 @@ export function AuthProvider({ children }) {
     const interval = setInterval(() => { if (!document.hidden) fetchNotifications(); }, 45000);
     window.addEventListener('focus', fetchNotifications);
     return () => { clearInterval(interval); window.removeEventListener('focus', fetchNotifications); socket.disconnect(); };
-  }, [user?.id, user?.role, fetchNotifications, refreshMe, addToast, lang]);
+  }, [user?.id, user?.role, user?.mustChangePassword, fetchNotifications, refreshMe, addToast, lang]);
 
   function accept(data) {
     localStorage.setItem(tokenKey, data.token);

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Wrench, MapPin, Upload, CheckCircle2, MessageSquare, Clock, Bell, CheckCheck } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import LiveLocationGate, { useLiveLocation } from '../components/LiveLocationGate';
 import LiveCameraCapture from '../components/LiveCameraCapture';
+import ProtectedImage from '../components/ProtectedImage';
+import { getServerClockOffset, shiftGpsTimestamp } from '../services/gpsClock';
 
 export default function WorkerDashboard() {
   const { user, addToast, revision, unreadCount, notifications, markNotificationRead, markAllRead } = useAuth();
@@ -19,6 +21,7 @@ export default function WorkerDashboard() {
   const [chatMsg, setChatMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const liveLocation = useLiveLocation();
+  const uploadReceipt = useRef(null);
 
   const loadTasks = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -58,8 +61,8 @@ export default function WorkerDashboard() {
         addToast('Please enable live GPS location before submitting completion evidence.', 'error');
         return;
       }
-      if (capturedAfterPhotos.length < 1) {
-        addToast('Please capture at least 1 live geo-tagged completion photo.', 'error');
+      if (capturedAfterPhotos.length !== 1) {
+        addToast('Please capture one live geo-tagged completion photo.', 'error');
         return;
       }
     }
@@ -70,20 +73,26 @@ export default function WorkerDashboard() {
       let attachmentIds = [];
       if (capturedAfterPhotos.length > 0 && nextStatus === 'Pending Verification') {
         setUploadStatus('uploading');
+        const photoKey = capturedAfterPhotos[0].ticket;
+        const receipt = uploadReceipt.current;
+        if (receipt?.taskId === task._id && receipt.photoKey === photoKey) {
+          ({ uploaded, attachmentIds } = receipt);
+        } else {
+        const offset = await getServerClockOffset(api);
         const form = new FormData();
         const meta = capturedAfterPhotos.map((p) => ({
           ticket: p.ticket,
-          capturedAt: p.capturedAt,
+          capturedAt: shiftGpsTimestamp(p.capturedAt, offset),
           captureMethod: p.captureMethod,
           deviceInfo: p.deviceInfo,
-          geo: p.geoTag,
+          geo: { ...p.geoTag, capturedAt: shiftGpsTimestamp(p.geoTag.capturedAt, offset) },
         }));
         capturedAfterPhotos.forEach((p) => form.append('images', p.file));
         form.append('captureMetadata', JSON.stringify(meta));
         form.append('purpose', 'resolution_evidence');
         form.append('category', task.category || '');
         const upRes = await api.post('/complaints/upload', form, {
-          headers: { 'Content-Type': 'multipart/form-data' },
+          headers: { 'Content-Type': 'multipart/form-data' }, timeout: 90000,
         });
         setUploadStatus('uploaded');
         uploaded = upRes.data.images.map((i) => ({
@@ -96,6 +105,9 @@ export default function WorkerDashboard() {
           hasExifGeoTag: i.hasExifGeoTag,
         }));
         attachmentIds = upRes.data.images.map((i) => i.attachmentId).filter(Boolean);
+        uploadReceipt.current = { taskId: task._id, photoKey, uploaded, attachmentIds };
+        }
+        setUploadStatus('uploaded');
       }
 
       const finalNote = String(resNote || '').trim() || (nextStatus === 'Pending Verification' ? 'Problem solved on site — verified with live GPS and camera photo.' : `Status updated to ${nextStatus} by field worker.`);
@@ -105,7 +117,7 @@ export default function WorkerDashboard() {
         resolutionNotes: nextStatus === 'Pending Verification' ? finalNote : resNote,
         resolutionImages: uploaded,
         attachmentIds,
-      });
+      }, { timeout: 120000 });
 
       const updated = res.data.complaint;
       if (updated?.resolutionVerification?.status === 'FAILED') {
@@ -115,6 +127,7 @@ export default function WorkerDashboard() {
       } else {
         addToast(`Task ${task.complaintId} marked ${updated?.status || nextStatus}`, 'success');
       }
+      uploadReceipt.current = null;
       setActiveTask(null);
       setCapturedAfterPhotos([]);
       setUploadStatus('idle');
@@ -331,6 +344,7 @@ export default function WorkerDashboard() {
                 {['Assigned', 'In Progress', 'Reopened'].includes(t.status) && (
                   <button
                     onClick={() => {
+                      uploadReceipt.current = null;
                       setActiveTask(t);
                       setCapturedAfterPhotos([]);
                       setUploadStatus('idle');
@@ -349,10 +363,17 @@ export default function WorkerDashboard() {
               </div>
             </div>
 
-            {/* Before & After preview if resolved */}
-            {t.images?.length > 0 && t.resolutionImages?.length > 0 && (
+            {/* Show original evidence even before the first repair. */}
+            {(t.images?.length > 0 || t.resolutionImages?.length > 0) && (
               <div className="max-w-md">
-                <BeforeAfterSlider beforeImage={t.images[0].url} afterImage={t.resolutionImages[0].url} />
+                {t.images?.length > 0 && t.resolutionImages?.length > 0 ? (
+                  <BeforeAfterSlider beforeImage={t.images[0].url} afterImage={t.resolutionImages.at(-1).url} />
+                ) : (
+                  <>
+                    <p className="text-xs font-semibold mb-2">{t.images?.length ? 'Original complaint photo' : 'Completion photo'}</p>
+                    <ProtectedImage src={t.images?.[0]?.url || t.resolutionImages?.at(-1)?.url} alt="Task evidence" className="w-full h-48 rounded-xl object-contain" />
+                  </>
+                )}
               </div>
             )}
 
@@ -430,7 +451,9 @@ export default function WorkerDashboard() {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
+                disabled={busy}
                 onClick={() => {
+                  uploadReceipt.current = null;
                   setActiveTask(null);
                   setCapturedAfterPhotos([]);
                   setUploadStatus('idle');

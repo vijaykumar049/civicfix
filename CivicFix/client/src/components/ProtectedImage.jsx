@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 function protectedUpload(src) {
   if (typeof src !== 'string' || !src) return null;
@@ -11,13 +12,17 @@ function protectedUpload(src) {
   } catch { return null; }
 }
 
-export default function ProtectedImage({ src, alt = '', ...props }) {
+export default function ProtectedImage({ src, alt = '', className = '', style, onError, ...props }) {
+  const { user } = useAuth() || {};
+  const accountId = user?.id || '';
   const protectedUrl = protectedUpload(src);
   const [loaded, setLoaded] = useState(null);
+  const [failedSource, setFailedSource] = useState(null);
+  const sourceKey = `${accountId}:${protectedUrl || src || ''}`;
   useEffect(() => {
     if (!protectedUrl) return;
     const token = localStorage.getItem('civicfix_token');
-    if (!token) return;
+    if (!token) { setLoaded({ source: sourceKey, url: null }); return; }
     const controller = new AbortController();
     let objectUrl;
     let active = true;
@@ -34,9 +39,9 @@ export default function ProtectedImage({ src, alt = '', ...props }) {
         if (!blob.type.startsWith('image/')) throw new Error('Invalid image response');
         if (!active) return;
         objectUrl = URL.createObjectURL(blob);
-        setLoaded({ source: protectedUrl, url: objectUrl });
+        setLoaded({ source: sourceKey, url: objectUrl });
       } catch {
-        if (active) setLoaded({ source: protectedUrl, url: null });
+        if (active) setLoaded({ source: sourceKey, url: null });
       }
     })();
     return () => {
@@ -44,9 +49,15 @@ export default function ProtectedImage({ src, alt = '', ...props }) {
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [protectedUrl]);
+  }, [protectedUrl, sourceKey]);
   const imageSrc = protectedUrl
-    ? (loaded?.source === protectedUrl ? loaded.url || undefined : undefined)
+    ? (loaded?.source === sourceKey ? loaded.url || undefined : undefined)
     : src;
-  return <img {...props} src={imageSrc} alt={alt} />;
+  const failed = !src || failedSource === sourceKey || (protectedUrl && loaded?.source === sourceKey && !loaded.url);
+  if (failed || !imageSrc) {
+    return <div role="img" aria-label={alt || 'Complaint evidence'} style={style} className={`${className} flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs text-center`}>
+      {failed ? 'Photo unavailable' : 'Loading photo…'}
+    </div>;
+  }
+  return <img {...props} className={className} style={style} src={imageSrc} alt={alt} onError={event => { setFailedSource(sourceKey); onError?.(event); }} />;
 }

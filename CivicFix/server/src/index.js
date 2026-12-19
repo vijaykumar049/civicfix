@@ -33,7 +33,7 @@ async function startServer() {
   io.use(async (socket, next) => {
     try {
       const session = await resolveSession(socket.handshake.auth?.token);
-      if (!session) return next(new Error('Sign in required.'));
+      if (!session || session.user.mustChangePassword) return next(new Error('Sign in required.'));
       socket.data.userId = String(session.user._id);
       socket.data.role = session.user.role;
       socket.data.expiresAt = session.expiresAt;

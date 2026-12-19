@@ -35,7 +35,7 @@ router.get('/tasks', async (req, res, next) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    const assignmentMap = Object.fromEntries(assignments.map((a) => [String(a.complaintId), a]));
+    const assignmentMap = Object.fromEntries(assignments.slice().reverse().map((a) => [String(a.complaintId), a]));
 
     res.json({
       tasks: tasks.map((t) => ({
@@ -179,6 +179,25 @@ router.patch('/tasks/:id/progress', async (req, res, next) => {
       return res.status(409).json({ error: 'Task is awaiting Municipal Officer verification.' });
     }
 
+    if (!Array.isArray(resolutionImages) || !Array.isArray(attachmentIds)) {
+      return res.status(400).json({ error: 'Invalid completion evidence.' });
+    }
+    const hasEvidence = resolutionImages.length > 0 || attachmentIds.length > 0;
+    // A retry of exactly the already-saved receipt never creates duplicate evidence.
+    if (status === 'Pending Verification' && attachmentIds.length === 1 &&
+      ['Pending Verification', 'Reopened'].includes(complaint.status) &&
+      String(complaint.resolutionImages.at(-1)?.attachmentId) === String(attachmentIds[0])) {
+      return res.json({ complaint });
+    }
+    if (complaint.status === 'Pending Verification') {
+      return res.status(409).json({ error: 'Task is awaiting Municipal Officer verification.' });
+    }
+    if (status === 'Pending Verification' && !hasEvidence) {
+      return res.status(400).json({ error: 'A new live after-repair completion photo is required.' });
+    }
+    if (hasEvidence && status !== 'Pending Verification') {
+      return res.status(400).json({ error: 'Completion evidence must accompany a Pending Verification update.' });
+    }
     const prevStatus = complaint.status;
     if (status) complaint.status = status;
 

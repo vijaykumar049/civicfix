@@ -84,7 +84,9 @@ test('API cannot substitute another category, photo, account, GPS fix, or fake a
   assert.equal(result.body.complaint.images.length,1);
   assert.equal(result.body.complaint.images[0].geoTag.lat,lat);
   assert.equal(result.body.validationResult.status,'NEEDS_MANUAL_REVIEW');
-  assert.equal((await post({})).status,400);
+  const replay = await post({});
+  assert.equal(replay.status,200);
+  assert.equal(replay.body.complaint._id,result.body.complaint._id);
   assert.equal(await Complaint.countDocuments(),1);
   assert.equal((await request(app).get(img.url)).status,401);
   assert.equal((await auth(request(app).get(img.url),bob)).status,404);
@@ -121,6 +123,28 @@ test('Municipal officer without department can view linked complaint evidence on
   assert.equal((await auth(request(app).get(unpublished.url),officer)).status,404);
   await User.updateOne({_id:officerUser._id},{mustChangePassword:true});
   assert.equal((await auth(request(app).get(url),officer)).status,403);
+});
+test('Only assigned workers can retrieve original evidence; role portal is enforced', async () => {
+  const report = await Complaint.findOne({ citizenId: alice.user.id });
+  const workers = [];
+  for (let n = 0; n < 2; n++) {
+    const worker = await User.create({
+      name: 'Test Field Worker ' + n, email: 'photo-worker-' + n + '@example.test', role: 'worker',
+      passwordHash: await User.hashPassword(password), mustChangePassword: false,
+    });
+    const login = await request(app).post('/api/auth/login/worker').send({ email: worker.email, password });
+    assert.equal(login.status, 200);
+    workers.push(login.body);
+  }
+  await Complaint.updateOne({_id:report._id},{assignedWorkerId:workers[0].user.id,status:'Assigned'});
+  const url = report.images[0].url;
+  assert.equal((await auth(request(app).get(url),workers[0])).status,200);
+  assert.equal((await auth(request(app).get(url),workers[1])).status,404);
+  assert.equal((await auth(request(app).get('/api/worker/tasks'),workers[0])).status,200);
+  assert.equal((await auth(request(app).get('/api/worker/tasks'),alice)).status,403);
+  const completion = await auth(request(app).patch('/api/worker/tasks/'+report._id+'/progress'),workers[0])
+    .send({status:'Pending Verification'});
+  assert.equal(completion.status,400);
 });
 test('Logout, deactivation and account removal revoke sessions', async () => {
   const me = who => auth(request(app).get('/api/auth/me'),who);

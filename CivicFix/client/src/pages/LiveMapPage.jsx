@@ -32,7 +32,7 @@ export default function LiveMapPage() {
   async function locate() {
     setBusy(true); setError('');
     try {
-      const fix = await getLiveFix();
+      const fix = await getLiveFix({ force: true });
       setPosition(fix);
       setCity('all');
       setParams({nearby:'1'},{replace:true});
@@ -76,7 +76,7 @@ export default function LiveMapPage() {
         <div className="tabs"><button aria-pressed={clusters} onClick={()=>setClusters(v=>!v)}><Layers className="inline" size={16}/> {t('clusters')}</button>
           <button aria-pressed={heat} onClick={()=>setHeat(v=>!v)}><Flame className="inline" size={16}/> {t('heatmap')}</button>
           {near && <button onClick={()=>{setParams({});setPosition(null);setError('');}}>{t('all')}</button>}</div>
-        <Coordinates position={position || {lat:center[0],lng:center[1]}}/>
+        {position ? <Coordinates position={position}/> : <span className="text-xs text-slate-500">Map center (GPS not captured): {center[0].toFixed(5)}, {center[1].toFixed(5)}</span>}
       </div>
       {error && <div role="alert" className="notice error">{t(error)}</div>}
       <ComplaintMap center={center} zoom={position?16:cities[city] || list.length===1 ? 14 : 7} selectedPosition={position} accuracyRadiusMeters={position?.accuracyMeters}
