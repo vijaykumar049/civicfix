@@ -5,6 +5,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import { SERVER_ENV_PATH } from './config/paths.js';
 import { resolveSession, getJwtSecret } from './middleware/auth.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
+import { checkGeminiConnection } from './config/gemini.js';
 import { seedDatabase } from './seeds/seedData.js';
 import { createApp } from './app.js';
 import { setSocketIO } from './services/notificationService.js';
@@ -59,6 +60,7 @@ async function startServer() {
 
   server.listen(PORT, () => {
     console.log(`[CivicFix Server] Listening on http://localhost:${PORT}`);
+    if (process.env.NODE_ENV === 'production') void checkGeminiConnection();
     startEscalationScheduler().catch((err) => console.warn('[EscalationScheduler] Init failed:', err.message));
   });
 }
