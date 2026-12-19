@@ -134,7 +134,7 @@ export function useLiveLocation({ autoTrack = true } = {}) {
       }
       // Keep the recent live fix if a refresh attempt timed out transiently.
       const fallbackAge = locationRef.current?.capturedAt ? Date.now() - Date.parse(locationRef.current.capturedAt) : Infinity;
-      if (!force && fallbackAge <= 45000) {
+      if (fallbackAge >= 0 && fallbackAge <= (force ? Math.min(maxCacheAgeMs, 5000) : Math.min(maxCacheAgeMs, 45000))) {
         setStatus('granted');
         return locationRef.current;
       }

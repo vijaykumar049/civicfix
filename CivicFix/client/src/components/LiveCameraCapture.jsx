@@ -127,7 +127,7 @@ export default function LiveCameraCapture({
       const v = video.current;
       const trackLive = media.current?.getVideoTracks().some(tr => tr.readyState === 'live');
       if (!v?.videoWidth || !v.videoHeight || !trackLive) throw new Error('cameraError');
-      if (!session.current || Date.parse(session.current.expiresAt) <= Date.now()) throw new Error('retakeNeeded');
+      if (!session.current || session.current.localExpiresAt <= Date.now()) throw new Error('retakeNeeded');
 
       // Snap the live frame immediately so shutter is instant before awaiting GPS.
       const canvas = document.createElement('canvas');
@@ -205,7 +205,11 @@ export default function LiveCameraCapture({
         }
         return;
       }
-      session.current = ticketRes.data;
+      const expires = Date.parse(ticketRes.data.expiresAt);
+      const issued = Date.parse(ticketRes.data.serverTime);
+      // A skewed device clock must not prematurely expire a server-issued camera ticket.
+      session.current = { ...ticketRes.data, localExpiresAt: Number.isFinite(issued)
+        ? Date.now() + Math.max(0, expires - issued) : expires };
       media.current = stream;
       video.current.srcObject = stream;
       await waitForVideoReady(video.current);

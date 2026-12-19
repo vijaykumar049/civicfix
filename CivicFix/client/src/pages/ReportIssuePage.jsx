@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowRight, CheckCircle2, ClipboardList, Info, MapPin, Mic, ShieldCheck } from 'lucide-react';
 import api from '../services/api';
+import { getServerClockOffset, shiftGpsTimestamp } from '../services/gpsClock';
 import { useLanguage } from '../context/LanguageContext';
 import labels from '../context/labels.json';
 import { useAuth } from '../context/AuthContext';
@@ -160,14 +161,15 @@ export default function ReportIssuePage() {
     form.append('category', targetCategory);
     form.append('description', targetDescription || targetCategory);
     form.append('isResidentialPrivacyProtected', String(targetPrivacy));
+    try {
+    const clockOffset = await getServerClockOffset(api);
     form.append('captureMetadata', JSON.stringify([{
       ticket: targetPhoto.ticket,
-      capturedAt: targetPhoto.capturedAt,
+      capturedAt: shiftGpsTimestamp(targetPhoto.capturedAt, clockOffset),
       captureMethod: targetPhoto.captureMethod,
-      geo: targetPhoto.geoTag,
+      geo: { ...targetPhoto.geoTag, capturedAt: shiftGpsTimestamp(targetPhoto.geoTag.capturedAt, clockOffset) },
       deviceInfo: targetPhoto.deviceInfo,
     }]));
-    try {
       const { data } = await api.post('/complaints/upload', form, { timeout: 90000 });
       const image = data.images[0];
       if (uploadGen.current !== gen) return null;
@@ -216,7 +218,14 @@ export default function ReportIssuePage() {
       }
       if (!image) throw Object.assign(new Error('retakeNeeded'), { response: { status: 400, data: { code: 'CAPTURE_EXPIRED' } } });
       setProgress('locating');
-      const fix = await live.captureFreshLocation({ maxCacheAgeMs: 25000 });
+      // Synchronize device/server clocks, then request a fresh GPS reading; preserve the real reading's age.
+      const freshServerFix = async () => {
+        const offset = await getServerClockOffset(api);
+        const reading = await live.captureFreshLocation({ force: true, maxCacheAgeMs: 5000 });
+        return { ...reading, capturedAt: shiftGpsTimestamp(reading.capturedAt, offset) };
+      };
+      let fix = await freshServerFix();
+      const buildPayload = (fix) => {
       const exact = fix.lat + ', ' + fix.lng;
       const resolvedAddress = String(address.trim() || geo?.address || exact).slice(0, 480);
       const publicPlaceLine = formatPlaceDescription({ geo, address: resolvedAddress, position: fix, isPrivate: privacy });
@@ -224,9 +233,7 @@ export default function ReportIssuePage() {
       const finalDescription = includePlaceInReport && publicPlaceLine && !description.includes(publicPlaceLine)
         ? `${description.trim()}\n\n${publicPlaceLine}`.slice(0, 3000)
         : description.trim();
-      setProgress('submitting');
-      submissionAttempted = true;
-      const { data } = await api.post('/complaints', {
+      return {
         category, title: title.trim(), description: finalDescription, language: lang,
         address: resolvedAddress, village: geo?.village || '', mandal: geo?.mandal || '', city: geo?.city || user.city || 'Local area',
         district: geo?.district || '', state: geo?.state || '', wardName: geo?.wardName || 'Unassigned', wardId: geo?.wardId || null,
@@ -251,8 +258,22 @@ export default function ReportIssuePage() {
             source: geo?.source || 'live_gps',
           },
         }
-      }, { timeout: 120000 });
-      setReport(data.complaint);
+      };
+      };
+      setProgress('submitting');
+      submissionAttempted = true;
+      let response;
+      try {
+        response = await api.post('/complaints', buildPayload(fix), { timeout: 120000 });
+      } catch (err) {
+        if (err.response?.data?.code !== 'GPS_EXPIRED') throw err;
+        // Only retry after an explicit server GPS rejection; the photo remains untouched.
+        setProgress('locating');
+        fix = await freshServerFix();
+        setProgress('submitting');
+        response = await api.post('/complaints', buildPayload(fix), { timeout: 120000 });
+      }
+      setReport(response.data.complaint);
       window.scrollTo(0, 0);
     } catch (err) {
       const code = err.response?.data?.code;

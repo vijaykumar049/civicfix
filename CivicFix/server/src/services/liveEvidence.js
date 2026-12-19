@@ -17,9 +17,10 @@ function invalid(message, code = 'INVALID_EVIDENCE') {
 }
 export async function startCapture(user, purpose) {
   const ticket = randomBytes(24).toString('hex');
-  const expiresAt = new Date(Date.now() + captureLifetime);
-  await CaptureTicket.create({ _id: digest(ticket), owner: user._id, purpose, issuedAt: new Date(), expiresAt });
-  return { ticket, expiresAt };
+  const issuedAt = new Date();
+  const expiresAt = new Date(issuedAt.getTime() + captureLifetime);
+  await CaptureTicket.create({ _id: digest(ticket), owner: user._id, purpose, issuedAt, expiresAt });
+  return { ticket, expiresAt, serverTime: issuedAt };
 }
 
 export function checkLocation(location, age = 60000) {
