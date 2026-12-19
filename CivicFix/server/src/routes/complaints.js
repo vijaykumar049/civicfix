@@ -795,6 +795,24 @@ router.post('/', submissionLimiter, authenticate, requireRole('citizen'), async 
         typeof wardName !== 'string' || typeof isResidentialPrivacyProtected !== 'boolean') {
       return res.status(400).json({ error: 'Check the title, description, category and address.' });
     }
+    // A retry after a lost response must return the original citizen-owned receipt,
+    // not consume evidence again or create another report.
+    const retryAttachmentId = req.body.attachmentIds?.[0];
+    if (Array.isArray(req.body.attachmentIds) && req.body.attachmentIds.length === 1 &&
+        typeof retryAttachmentId === 'string' && /^[a-f0-9]{24}$/i.test(retryAttachmentId)) {
+      const existing = await Complaint.findOne({
+        citizenId: req.user._id,
+        title: title.trim(),
+        category,
+        'images.attachmentId': retryAttachmentId,
+      });
+      if (existing) return res.status(200).json({
+        complaint: existing,
+        validationResult: existing.validationResult,
+        fakeDetection: existing.fakeDetection,
+        priorityAnalysis: existing.priorityAnalysis,
+      });
+    }
     const { att, image } = await resolveEvidence({ body: req.body, user: req.user, category });
     const uploadedAttachments = [att];
     const normalizedImages = [image];

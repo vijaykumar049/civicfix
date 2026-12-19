@@ -11,6 +11,15 @@ import LiveLocationGate, { Coordinates, useLiveLocation } from '../components/Li
 import ComplaintMap from '../components/ComplaintMap';
 
 const categories = Object.keys(labels.categories.hi);
+const photoErrors = ['CAPTURE_EXPIRED', 'BAD_PHOTO', 'INVALID_EVIDENCE'];
+function reportError(err, fallback = 'unavailable') {
+  const data = err.response?.data;
+  if (data?.code === 'GPS_EXPIRED' || data?.code === 'GPS_REQUIRED') return data.error || 'gpsFailed';
+  if (err.response?.status === 429) return 'tooMany';
+  if (err.response?.status >= 500) return fallback;
+  if (typeof data?.error === 'string') return [data.error, ...(Array.isArray(data.details) ? data.details : [])].join(' ');
+  return fallback;
+}
 
 function approxMeters(a, b) {
   if (!a || !b) return Infinity;
@@ -177,24 +186,28 @@ export default function ReportIssuePage() {
     const p = uploadPhotoNow(photo, category, privacy, description)
       .catch((err) => {
         const code = err.response?.data?.code;
-        if (['CAPTURE_EXPIRED', 'BAD_PHOTO', 'INVALID_EVIDENCE'].includes(code) || err.response?.status === 400) {
+        if (photoErrors.includes(code)) {
           replacePhoto([]);
-          setError('retakeNeeded');
+          setError(reportError(err, 'retakeNeeded'));
+        } else {
+          setError(reportError(err));
         }
-        return null;
+        throw err;
       })
       .finally(() => {
         if (uploadPromiseRef.current === p) uploadPromiseRef.current = null;
       });
     uploadPromiseRef.current = p;
+    void p.catch(() => {});
   }, [photo, category, saved, busy, report, privacy]);
   async function submit(e) {
     e.preventDefault();
     if (!ready || busy) return;
     setError('');
     setProgress('checking');
+    let image = saved;
+    let submissionAttempted = false;
     try {
-      let image = saved;
       if (!image && uploadPromiseRef.current) {
         image = await uploadPromiseRef.current;
       }
@@ -205,13 +218,14 @@ export default function ReportIssuePage() {
       setProgress('locating');
       const fix = await live.captureFreshLocation({ maxCacheAgeMs: 25000 });
       const exact = fix.lat + ', ' + fix.lng;
-      const resolvedAddress = address.trim() || geo?.address || exact;
+      const resolvedAddress = String(address.trim() || geo?.address || exact).slice(0, 480);
       const publicPlaceLine = formatPlaceDescription({ geo, address: resolvedAddress, position: fix, isPrivate: privacy });
       const fullPlaceSummary = formatPlaceDescription({ geo, address: resolvedAddress, position: fix, isPrivate: false });
       const finalDescription = includePlaceInReport && publicPlaceLine && !description.includes(publicPlaceLine)
         ? `${description.trim()}\n\n${publicPlaceLine}`.slice(0, 3000)
         : description.trim();
       setProgress('submitting');
+      submissionAttempted = true;
       const { data } = await api.post('/complaints', {
         category, title: title.trim(), description: finalDescription, language: lang,
         address: resolvedAddress, village: geo?.village || '', mandal: geo?.mandal || '', city: geo?.city || user.city || 'Local area',
@@ -237,28 +251,35 @@ export default function ReportIssuePage() {
             source: geo?.source || 'live_gps',
           },
         }
-      });
+      }, { timeout: 120000 });
       setReport(data.complaint);
       window.scrollTo(0, 0);
     } catch (err) {
       const code = err.response?.data?.code;
-      if (['CAPTURE_EXPIRED','BAD_PHOTO','INVALID_EVIDENCE'].includes(code) || (!saved && err.response?.status === 400)) {
+      // A response can fail after the complaint was saved (e.g. a notification timeout).
+      // Recover only the logged-in citizen's complaint linked to this exact evidence.
+      if (submissionAttempted && image?.attachmentId) {
+        try {
+          const { data } = await api.get('/complaints/my');
+          const existing = data.complaints?.find(c => c.images?.some(img => String(img.attachmentId) === String(image.attachmentId)));
+          if (existing) { setReport(existing); window.scrollTo(0, 0); return; }
+        } catch { /* Keep original error if receipt verification is unavailable. */ }
+      }
+      if (photoErrors.includes(code)) {
         replacePhoto([]);
-        setError('retakeNeeded');
+        setError(reportError(err, 'retakeNeeded'));
       } else if (['gpsFailed','gpsDenied','secureOnly'].includes(err.message)) setError(err.message);
-      else if (code?.startsWith('GPS')) setError('gpsFailed');
-      else if (err.response?.status === 429) setError('tooMany');
-      else setError('unavailable');
+      else setError(reportError(err));
     } finally { setProgress(''); }
   }
   if (report) {
-    const manual = report.validationResult.status === 'NEEDS_MANUAL_REVIEW';
+    const manual = report.validationResult?.status === 'NEEDS_MANUAL_REVIEW';
     return <div className="page" style={{maxWidth:720}}><section className="panel stack text-center items-center">
       <span className="badge-icon"><CheckCircle2 size={38}/></span>
       <h1>{t(manual ? 'pendingReview' : 'submitted')}</h1><p>{t(manual ? 'pendingInfo' : 'readyInfo')}</p>
       <strong className="text-xl">{report.complaintId}</strong>
       <QRCodeSVG value={window.location.origin + '/track/' + report.complaintId} size={112} marginSize={2}/>
-      <Coordinates position={report.submissionMetadata.submitLocation}/>
+      <Coordinates position={report.submissionMetadata?.submitLocation}/>
       {(report.submissionMetadata?.capturedPlace?.summary || report.address) && (
         <p className="muted text-sm">{report.submissionMetadata?.capturedPlace?.summary || report.address}</p>
       )}

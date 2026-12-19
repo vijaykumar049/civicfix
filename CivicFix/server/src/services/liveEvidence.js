@@ -72,7 +72,12 @@ export async function resolveEvidence({ body, user, purpose = 'complaint_evidenc
     createdAt: { $gt: new Date(Date.now() - captureLifetime) }
   }).lean();
   if (!att || (images[0].url && images[0].url !== att.url)) invalid('This photo is unavailable, has already been submitted, or belongs to a different category.', 'CAPTURE_EXPIRED');
-  checkLocation(att.geoTag, captureLifetime + 60000);
+  try {
+    checkLocation(att.geoTag, captureLifetime + 60000);
+  } catch (error) {
+    if (error.code === 'GPS_EXPIRED') invalid('The live photo is too old. Retake it with current GPS enabled.', 'CAPTURE_EXPIRED');
+    throw error;
+  }
   if (purpose === 'complaint_evidence') {
     const metadata = body.submissionMetadata;
     if (body.isDemoModeRun || metadata?.source !== 'live_camera' || metadata?.consentAccepted !== true) {

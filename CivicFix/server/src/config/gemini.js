@@ -9,7 +9,7 @@ export const FALLBACK_GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flas
  */
 export function getGeminiModel(modelName = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL, modelOptions = {}) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
+  if (!apiKey || /\s/.test(apiKey)) return null; // Reject malformed multiline credentials without exposing them in logs.
   return new GoogleGenerativeAI(apiKey).getGenerativeModel(
     { model: modelName, ...modelOptions },
     { timeout: 12000 }

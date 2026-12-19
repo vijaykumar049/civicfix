@@ -272,6 +272,20 @@ test('AI Fake-Image Verification flags AI-generated signatures and reused photo 
       ...evidence(photo,16.52,80.66),
     });
   assert.equal(compRes.status,201);
+  const retry = await request(app)
+    .post('/api/complaints')
+    .set('Authorization', `Bearer ${citizenToken}`)
+    .send({
+      title: 'Road damage near Gunadala',
+      description: 'Asphalt cracked near Gunadala junction.',
+      category: 'Damaged roads',
+      lat: 16.52,
+      lng: 80.66,
+      address: 'Gunadala, Vijayawada',
+      ...evidence(photo,16.52,80.66),
+    });
+  assert.equal(retry.status, 200);
+  assert.equal(retry.body.complaint.complaintId, compRes.body.complaint.complaintId);
   const duplicate = await uploadFrame(app,citizenToken,'Damaged roads',16.52,80.66,camJpeg);
   assert.equal(duplicate.verification.isDuplicateImage,true);
   await approve(app,adminToken,compRes.body.complaint._id);
