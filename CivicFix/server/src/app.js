@@ -149,8 +149,13 @@ export function createApp() {
   app.use('/api/notifications', notificationRoutes);
 
   // Serve built React frontend in production if present
-  app.use(express.static(CLIENT_DIST_DIR));
+  // Google Identity Services needs popup communication on the React sign-in page.
+  const allowLoginPopup = res => res.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  app.use(express.static(CLIENT_DIST_DIR, {
+    setHeaders(res, file) { if (file.endsWith('index.html')) allowLoginPopup(res); },
+  }));
   app.get(/^(?!\/api|\/uploads).*/, (req, res, next) => {
+    allowLoginPopup(res);
     const indexPath = path.join(CLIENT_DIST_DIR, 'index.html');
     res.sendFile(indexPath, (err) => {
       if (err) next();

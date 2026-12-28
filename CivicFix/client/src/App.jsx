@@ -33,6 +33,7 @@ function Site() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/login/:role" element={<LoginPage />} />
       <Route path="/signup" element={<LoginPage signup />} />
+      <Route path="/forgot-password" element={<LoginPage recovery />} />
       <Route path="*" element={<Navigate to={destination} replace state={{ from: path + location.search }} />} />
     </Routes>;
   }

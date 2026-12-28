@@ -11,7 +11,7 @@ npm run setup
 npm start
 ```
 
-On first launch enter your own administrator email and a password with at least 12 characters and at most 72 UTF-8 bytes. The password is hidden. Type it again when asked. No shared administrator password is included. Save your credentials privately. The app has no reset option.
+On first launch enter your own administrator email and a password with at least 12 characters and at most 72 UTF-8 bytes. The password is hidden. Type it again when asked. No shared administrator password is included. Save your credentials privately. Only citizens can reset their password by email.
 
 Open **http://localhost:5000** on the same computer. Select **Admin sign in** for the administrator. Select **Create an account** for a citizen. New citizen accounts cannot request administrator access. The administrator can create officer and field worker accounts under Manage users. Assign the relevant department to each staff account.
 
@@ -51,3 +51,7 @@ For deployment set NODE_ENV=production, a persistent MONGODB_URI, a strong rando
 ## Vision model
 
 Weights come from [Xenova/clip-vit-base-patch32](https://huggingface.co/Xenova/clip-vit-base-patch32) based on OpenAI CLIP. See server/models/CLIP-LICENSE.txt. The app verifies SHA-256 before loading the quantized vision model. The included prompt vectors were produced from the corresponding text_model_quantized.onnx and tokenizer.json. To regenerate them install tokenizers, numpy and onnxruntime in a Python environment, then run build_prompts.py from server/models with the directory containing those two files as the argument. Python is not needed to run CivicFix.
+
+## Citizen sign-in and recovery
+
+In server/.env or the API service settings, set GOOGLE_CLIENT_ID to the Google OAuth Web client ID. Register the exact frontend origins in Google Cloud. Configure RESEND_API_KEY and RESEND_FROM with a verified sender, or SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS. Restart the API and rebuild the web app. Never put email credentials in Vite. OTPs expire after 10 minutes or five guesses. Verification grants five minutes to choose a new CivicFix password.

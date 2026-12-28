@@ -185,6 +185,26 @@ tapToCapture|Tap video or press Space to snap|फ़ोटो के लिए �
 uploadingPhoto|Fast-uploading photo…|फ़ोटो तेज़ी से अपलोड हो रही है…|ఫోటో వేగంగా అప్‌లోడ్ అవుతోంది…
 photoUploaded|Photo uploaded & ready|फ़ोटो अपलोड और तैयार है|ఫోటో అప్‌లోడ్ అయి సిద్ధంగా ఉంది
 orContinueWith|or|या|లేదా
+googleSignIn|Sign in with Google|Google से साइन इन करें|Googleతో సైన్ ఇన్ చేయండి
+googleSignUp|Sign up with Google|Google से साइन अप करें|Googleతో సైన్ అప్ చేయండి
+googleNotConfigured|Google sign-in is not set up yet. Use email below.|Google साइन इन अभी उपलब्ध नहीं है। ईमेल का उपयोग करें।|Google లాగిన్ ఇంకా సెటప్ కాలేదు. ఇమెయిల్ వాడండి.
+googleUnavailable|Google could not load.|Google लोड नहीं हुआ।|Google లోడ్ కాలేదు.
+forgotPassword|Forgot password?|पासवर्ड भूल गए?|పాస్‌వర్డ్ మర్చిపోయారా?
+resetInfo|Enter your citizen account email to receive an OTP.|OTP के लिए अपने नागरिक खाते का ईमेल दर्ज करें।|OTP కోసం మీ పౌర ఖాతా ఇమెయిల్ నమోదు చేయండి.
+sendOtp|Send OTP|OTP भेजें|OTP పంపండి
+checkEmail|Check your email|अपना ईमेल देखें|మీ ఇమెయిల్ చూడండి
+otpInfo|If this email has an active citizen account, you’ll receive a six-digit OTP valid for 10 minutes.|सक्रिय नागरिक खाते पर छह अंकों का OTP आएगा जो 10 मिनट तक मान्य है।|ఈ ఇమెయిల్‌తో యాక్టివ్ పౌర ఖాతా ఉంటే ఆరు అంకెల OTP వస్తుంది. గడువు 10 నిమిషాలు.
+otpLabel|Six-digit OTP|छह अंकों का OTP|ఆరు అంకెల OTP
+verifyOtp|Verify OTP|OTP सत्यापित करें|OTP ధృవీకరించండి
+resendOtp|Resend OTP|OTP फिर भेजें|OTP మళ్లీ పంపండి
+requestOtp|Request a new OTP|नया OTP माँगें|కొత్త OTP కోరండి
+changeEmail|Change email|ईमेल बदलें|ఇమెయిల్ మార్చండి
+badOtp|Invalid or expired OTP. Try again or request a new one.|OTP गलत है या समय समाप्त हो गया है।|OTP తప్పుగా ఉంది లేదా గడువు ముగిసింది. మళ్లీ ప్రయత్నించండి.
+mailUnavailable|Reset emails are temporarily unavailable. Try again later.|अभी ईमेल उपलब्ध नहीं है। बाद में कोशिश करें।|ప్రస్తుతం OTP పంపలేము. కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.
+resetPassword|Reset password|पासवर्ड रीसेट करें|పాస్‌వర్డ్ రీసెట్ చేయండి
+resetRule|Use at least 8 characters and at most 72 bytes.|कम से कम 8 अक्षर और अधिकतम 72 बाइट रखें।|కనీసం 8 అక్షరాలు, గరిష్ఠంగా 72 బైట్లు వాడండి.
+resetExpired|Reset expired. Request a new OTP.|नया OTP माँगें।|గడువు ముగిసింది. కొత్త OTP కోరండి.
+signInAgain|Sign in with your new CivicFix password.|नए पासवर्ड से साइन इन करें।|కొత్త CivicFix పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి.
 googleOnlyCitizen|Google Sign-In is available for citizens only.|Google साइन इन केवल नागरिकों के लिए उपलब्ध है।|Google సైన్ ఇన్ పౌరులకు మాత్రమే అందుబాటులో ఉంది.
 googleFailed|Google Sign-In failed. Please try again.|Google साइन इन विफल रहा। कृपया फिर से प्रयास करें।|Google సైన్ ఇన్ విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.
 changeTempPassword|Change temporary password|अस्थायी पासवर्ड बदलें|తాత్కాలिक పాస్‌వర్డ్ మార్చండి

@@ -95,6 +95,13 @@ const userSchema = new mongoose.Schema(
       fakeFlaggedCount: { type: Number, default: 0 },
       verifiedResolutionCount: { type: Number, default: 0 },
     },
+    // Keep recovery data out of user queries, including admin lists.
+    passwordReset: {
+      type: new mongoose.Schema({
+        requestedAt: Date, expiresAt: Date, codeHash: String, attempts: Number, tokenHash: String,
+      }, { _id: false }),
+      select: false,
+    },
     sessionVersion: { type: Number, default: 0 },
     mustChangePassword: { type: Boolean, default: false },
     passwordChangedAt: { type: Date, default: null },
@@ -109,6 +116,14 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ role: 1 }, { unique: true, partialFilterExpression: { role: 'admin' }, name: 'only_one_admin' });
 userSchema.index({ role: 1, departmentId: 1 });
 userSchema.index({ city: 1, wardId: 1 });
+
+// Revoke pending codes on ordinary or administrative credential changes.
+userSchema.pre('save', function clearRecovery() {
+  if (!this.isNew && ['passwordHash', 'email', 'role', 'isActive'].some(field => this.isModified(field))) {
+    this.passwordReset = undefined;
+    this.markModified('passwordReset');
+  }
+});
 
 userSchema.methods.comparePassword = async function comparePassword(candidatePassword) {
   return bcrypt.compare(candidatePassword, this.passwordHash);

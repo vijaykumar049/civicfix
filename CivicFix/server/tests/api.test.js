@@ -167,6 +167,7 @@ test('Google Sign-In works for citizens only, sends IST confirmation email, and 
     assert.equal(created.body.emailNotification?.provider, 'nodemailer');
     assert.equal(sentEmails.length, 1);
     assert.equal(sentEmails[0].payload.to, 'google.citizen@gmail.com');
+    assert.equal(sentEmails[0].payload.subject, 'Welcome to CivicFix!');
     assert.match(sentEmails[0].payload.text, /You have successfully logged in to CivicFix\./);
     assert.match(sentEmails[0].payload.text, /Google Citizen/);
     assert.match(sentEmails[0].payload.text, /IST/);
@@ -185,6 +186,9 @@ test('Google Sign-In works for citizens only, sends IST confirmation email, and 
     assert.equal(again.body.emailNotification?.provider, 'resend');
     assert.equal(sentEmails.length, 2);
     assert.equal(sentEmails[1].payload.to[0], 'google.citizen@gmail.com');
+    assert.equal(sentEmails[1].payload.subject, 'Welcome back to CivicFix!');
+    mockPayload.sub = 'different-subject';
+    await request(app).post('/api/auth/google').send({ credential: 'valid-google-jwt' }).expect(401);
     assert.match(sentEmails[1].payload.html, /You have successfully logged in to CivicFix\./);
 
     // 3. Non-citizen roles are blocked and never sent Google login emails
@@ -456,14 +460,14 @@ test('Admin overview & CSV export work for admin role', async () => {
   assert.ok(csvRes.headers['content-type'].includes('text/csv'));
 });
 
-test('Rejects unregistered credentials, removed reset/demo routes, second admin creation, and notifies admin of activities', async () => {
+test('Rejects unregistered credentials, invalid reset requests, removed demo routes, second admin creation, and notifies admin of activities', async () => {
   const unknownLogin = await request(app)
     .post('/api/auth/login/citizen')
     .send({ email: 'notindb@example.com', password: 'Password123' });
   assert.equal(unknownLogin.status, 401);
 
-  const resetRes = await request(app).post('/api/auth/forgot-password').send({ email: 'citizen@civicfix.demo' });
-  assert.equal(resetRes.status, 404);
+  const resetRes = await request(app).post('/api/auth/forgot-password').send({ email: 'bad-email' });
+  assert.equal(resetRes.status, 400);
 
   const demoListRes = await request(app).get('/api/auth/demo-accounts');
   assert.equal(demoListRes.status, 404);

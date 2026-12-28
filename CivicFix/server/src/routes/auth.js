@@ -10,7 +10,10 @@ import { recordAudit } from '../services/auditService.js';
 import { getSocketIO } from '../services/notificationService.js';
 import { sendGoogleLoginEmail } from '../services/emailService.js';
 
+import passwordReset from './passwordReset.js';
+
 const router = express.Router();
+router.use(passwordReset);
 const profile = z.object({
   name: z.string().trim().min(2).max(120),
   phone: z.string().trim().max(30).optional(),
@@ -111,14 +114,15 @@ router.post('/google', throttle, async (req, res, next) => {
       return res.status(401).json({ error: 'Google Sign-In verification failed.' });
     }
 
-    const email = String(payload?.email || '').trim().toLowerCase();
-    if (!email || payload?.email_verified !== true) {
+    const parsedEmail = accountEmail.safeParse(payload?.email);
+    const googleSub = typeof payload?.sub === 'string' ? payload.sub.trim() : '';
+    if (!parsedEmail.success || !googleSub || payload?.email_verified !== true) {
       return res.status(401).json({ error: 'A verified Google email address is required.' });
     }
 
-    let user = await User.findOne({ email, isDemoAccount: { $ne: true } })
-      .populate('departmentId', 'name code')
-      .populate('wardId', 'name city district');
+    const email = parsedEmail.data;
+    let user = await User.findOne({ email });
+    const firstLogin = !user?.googleSub;
 
     const loginAt = new Date();
     let statusCode = 200;
@@ -127,14 +131,19 @@ router.post('/google', throttle, async (req, res, next) => {
         await recordAudit({ action: 'SIGN_IN_DENIED', resourceType: 'Account', details: { portal: 'citizen', provider: 'google', reason: 'non_citizen_role' }, ipAddress: req.ip });
         return res.status(403).json({ error: 'Google Sign-In is available for citizens only.' });
       }
-      if (!user.isActive) {
+      if (!user.isActive || user.isDemoAccount) {
         await recordAudit({ action: 'SIGN_IN_DENIED', resourceType: 'Account', details: { portal: 'citizen', provider: 'google', reason: 'inactive' }, ipAddress: req.ip });
         return res.status(403).json({ error: 'Invalid credentials or inactive account.' });
       }
-      if (!user.googleSub && payload.sub) user.googleSub = String(payload.sub);
-      if (!user.avatarUrl && payload.picture) user.avatarUrl = String(payload.picture).slice(0, 500);
-      user.lastLoginAt = loginAt;
-      await user.save();
+      // Bind the first verified identity once, even for concurrent sign-ins.
+      user = await User.findOneAndUpdate({
+        _id: user._id, email, role: 'citizen', isActive: true, isDemoAccount: { $ne: true },
+        $or: [{ googleSub }, { googleSub: '' }, { googleSub: null }],
+      }, { $set: {
+        googleSub, lastLoginAt: loginAt,
+        ...(!user.avatarUrl && payload.picture ? { avatarUrl: String(payload.picture).slice(0, 500) } : {}),
+      } }, { new: true }).populate('departmentId', 'name code').populate('wardId', 'name city district');
+      if (!user) return res.status(401).json({ error: 'Google Sign-In verification failed.' });
       await recordAudit({ actor: user, action: 'USER_LOGIN', resourceType: 'User', resourceId: user._id, details: { provider: 'google' }, ipAddress: req.ip });
     } else {
       const displayName = String(payload.name || email.split('@')[0] || 'Citizen').trim().slice(0, 120);
@@ -145,7 +154,7 @@ router.post('/google', throttle, async (req, res, next) => {
         passwordHash: await User.hashPassword(placeholderPassword),
         role: 'citizen',
         authProvider: 'google',
-        googleSub: String(payload.sub || ''),
+        googleSub,
         avatarUrl: String(payload.picture || '').slice(0, 500),
         preferredLanguage: parsed.data.preferredLanguage || 'en',
         isVerified: true,
@@ -155,7 +164,7 @@ router.post('/google', throttle, async (req, res, next) => {
       await recordAudit({ actor: user, action: 'USER_REGISTERED', resourceType: 'User', resourceId: user._id, details: { provider: 'google' }, ipAddress: req.ip });
     }
 
-    const emailNotification = await sendGoogleLoginEmail({ user, loginAt });
+    const emailNotification = await sendGoogleLoginEmail({ user, loginAt, firstLogin });
     return grant(res, user, statusCode, { emailNotification });
   } catch (err) {
     next(err);
