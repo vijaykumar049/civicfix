@@ -233,7 +233,9 @@ export default function LiveCameraCapture({
 
   return <div className="stack">
     <h2 className="flex items-center gap-2"><Camera size={20}/>{t('photo')}</h2>
-    <p className="muted">{t('cameraHint')}</p>
+    {!photo && mode === 'idle' && <div className="camera-hint">
+      <span className="badge-icon"><Camera size={26}/></span><p className="muted">{t('cameraHint')}</p>
+    </div>}
     <div className={mode === 'idle' ? 'hidden' : 'relative'}>
       <video
         ref={video}

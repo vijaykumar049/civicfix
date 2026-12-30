@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
@@ -19,11 +19,21 @@ const Officer = lazy(() => import('./pages/OfficerDashboard'));
 const Worker = lazy(() => import('./pages/WorkerDashboard'));
 const Profile = lazy(() => import('./pages/ProfilePage'));
 const home = { citizen: '/dashboard', admin: '/admin', officer: '/officer', worker: '/worker' };
+const titles = {
+  login: 'signIn', signup: 'createAccount', 'forgot-password': 'forgotPassword', dashboard: 'navDashboard',
+  map: 'navMap', report: 'navReport', track: 'quickTrackBtn', community: 'navCommunity', profile: 'profile',
+  transparency: 'navTransparency', admin: 'portalAdmin', worker: 'portalWorker', officer: 'portalOfficer',
+};
 function Loading() { return <div className="loading-bar" role="progressbar" aria-label="CivicFix" />; }
 function Site() {
   const { user, loading } = useAuth();
   const location = useLocation();
   const path = location.pathname;
+  const { t } = useLanguage();
+  useEffect(() => {
+    const key = path === '/admin/verification-queue' ? 'portalVerification' : titles[path.split('/')[1]];
+    document.title = key && typeof key === 'string' ? t(key) + ' | CivicFix' : 'CivicFix';
+  }, [path, t]);
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
   if (loading) return <Loading />;
   if (!user) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Mail, KeyRound, LockKeyhole } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Mail, KeyRound, LockKeyhole, Check } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import api from '../services/api';
 
@@ -67,7 +67,13 @@ export default function PasswordResetForm() {
     </label>;
   }
   const password = { type: 'password', minLength: 8, autoComplete: 'new-password' };
-  return <div className="auth-form">
+  return <div className="auth-form reset-card">
+    <ol className="reset-steps" aria-label={t('resetPassword')}>
+      {[['emailAddress', Mail], ['otpLabel', KeyRound], ['newPassword', LockKeyhole]].map(([key, Icon], index) =>
+        <li key={key} className={step >= index ? 'reached' : ''} aria-current={step === index ? 'step' : undefined}>
+          <span>{step > index ? <Check size={17}/> : <Icon size={17}/>}</span><b className="sr-only">{t(key)}</b>
+        </li>)}
+    </ol>
     <h1 aria-live="polite">{t(title)}</h1>
     <p className="auth-lede">{t(info)}{step === 1 && <strong className="block break-all">{email}</strong>}</p>
     {step < 3 && <form key={step} onSubmit={submit}>

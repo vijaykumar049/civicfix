@@ -230,6 +230,89 @@ availableInWard|Available in complaint ward|वार्ड में उपल�
 otherWards|Other wards (cross-ward)|अन्य वार्ड|ఇతర వార్డులు
 crossWardOverride|Allow cross-ward assignment|अन्य वार्ड असाइनमेंट की अनुमति दें|ఇతర వార్డు కేటాయింపును అనుమతించండి
 assignedWorker|Assigned worker|नियुक्त कर्मचारी|కేటాయించిన కార్మికుడు
+emailSignin|or sign in with email|या ईमेल से साइन इन करें|లేదా ఇమెయిల్‌తో లాగిన్ అవ్వండి
+emailSignup|or sign up with email|या ईमेल से खाता बनाएँ|లేదా ఇమెయిల్‌తో నమోదు చేసుకోండి
+staffPortal|Staff portal|कर्मचारी पोर्टल|సిబ్బంది పోర్టల్
+helpCentre|Help centre|सहायता केंद्र|సహాయ కేంద్రం
+howWorks|How it works|यह कैसे काम करता है|ఎలా పనిచేస్తుంది?
+publicTrackInfo|Enter your complaint ID, then sign in to see its progress.|अपनी शिकायत का आईडी डालें, फिर प्रगति देखने के लिए साइन इन करें।|మీ ఫిర్యాదు ఐడీ నమోదు చేసి, స్థితి చూడటానికి లాగిన్ అవ్వండి.
+trackLogin|Sign in to track|देखने के लिए साइन इन करें|ట్రాక్ చేయడానికి లాగిన్ అవ్వండి
+guideReport|Report the problem|समस्या दर्ज करें|సమస్యను నివేదించండి
+guideReportBody|Choose a category, describe the issue and take a live photo at the location.|श्रेणी चुनें, समस्या लिखें और उसी जगह एक फ़ोटो खींचें।|వర్గాన్ని ఎంచుకుని, సమస్య వివరాలు రాసి, అక్కడే ఫోటో తీయండి.
+guideTrack|Follow the repair|काम की प्रगति देखें|పని పురోగతి చూడండి
+guideTrackBody|Keep your complaint ID. Open the timeline to see the review, assignment and repair updates.|शिकायत आईडी संभालें। समीक्षा से मरम्मत तक की जानकारी टाइमलाइन में देखें।|ఫిర్యాదు ఐడీ భద్రపరచండి. పరిశీలన, పని కేటాయింపు, మరమ్మతు వివరాలు టైమ్‌లైన్‌లో చూడండి.
+guideVerify|Check the result|काम की पुष्टि करें|పని పూర్తయిందో చూడండి
+guideVerifyBody|Compare the before and after photos. Confirm the repair or reopen the complaint if it still needs work.|पहले और बाद की फ़ोटो देखें। काम सही हो तो पुष्टि करें, नहीं तो शिकायत फिर से खोलें।|ముందు, తర్వాత ఫోటోలు పోల్చి చూడండి. పని పూర్తయితే నిర్ధారించండి. సమస్య ఉంటే ఫిర్యాదును మళ్లీ తెరవండి.
+question_report|What can I report?|कौन सी समस्याएँ दर्ज कर सकते हैं?|ఏ సమస్యలను నివేదించవచ్చు?
+answer_report|Report potholes, damaged lights, water leaks, garbage or other local issues. You’ll need camera and location access. This service is not for emergencies.|गड्ढे, टूटी लाइटें, पानी का रिसाव और कचरे जैसी समस्याएँ दर्ज करें। कैमरा और लोकेशन की अनुमति दें। यह आपातकालीन सेवा नहीं है।|రోడ్డు గుంతలు, వీధి దీపాలు, నీటి లీకేజీ, చెత్త వంటి సమస్యలను నివేదించవచ్చు. కెమెరా, లొకేషన్ అనుమతులు అవసరం. ఇది అత్యవసర సేవ కాదు.
+question_track|Where is my complaint ID?|शिकायत आईडी कहाँ मिलेगी?|ఫిర్యాదు ఐడీ ఎక్కడ దొరుకుతుంది?
+answer_track|It appears on the receipt after you submit. You can also sign in and find it under My complaints.|दर्ज करने के बाद रसीद पर आईडी दिखती है। इसे मेरी शिकायतें में भी देख सकते हैं।|నమోదు చేసిన తర్వాత రసీదులో ఐడీ కనిపిస్తుంది. లాగిన్ అయ్యాక నా ఫిర్యాదులు విభాగంలో కూడా ఉంటుంది.
+question_privacy|Who can see my photo and location?|मेरी फ़ोटो और लोकेशन कौन देख सकता है?|నా ఫోటో, లొకేషన్ ఎవరు చూడగలరు?
+answer_privacy|With privacy enabled, only you and authorised staff can see your photo and exact location. Avoid personal details in the title and description.|गोपनीयता चालू होने पर सिर्फ़ आप और अधिकृत कर्मचारी फ़ोटो और सही स्थान देख सकते हैं। विवरण में निजी जानकारी न दें।|గోప్యత ఆన్‌లో ఉంటే మీరు, అనుమతి ఉన్న సిబ్బంది మాత్రమే ఫోటో, కచ్చితమైన స్థానం చూడగలరు. వివరాల్లో వ్యక్తిగత సమాచారం రాయవద్దు.
+question_reopen|What if a repair is incomplete?|मरम्मत अधूरी हो तो क्या करूँ?|మరమ్మతు పూర్తి కాకపోతే?
+answer_reopen|Open a resolved complaint you submitted. Add feedback and select Reopen complaint so the team can review the problem.|अपनी हल की गई शिकायत खोलें। प्रतिक्रिया दें और शिकायत फिर से खोलने का विकल्प चुनें।|మీరు ఇచ్చిన పరిష్కారమైన ఫిర్యాదును తెరవండి. అభిప్రాయం రాసి ఫిర్యాదును మళ్లీ తెరవండి.
+question_password|How do I recover my password?|पासवर्ड कैसे रीसेट करूँ?|పాస్‌వర్డ్ ఎలా మార్చుకోవాలి?
+answer_password|Select Forgot password on citizen sign-in. Use the six-digit code from your email within ten minutes. Never share it with anyone.|नागरिक लॉगिन पर पासवर्ड भूल गए चुनें। ईमेल में मिला छह अंकों का कोड दस मिनट में डालें। किसी को कोड न बताएं।|పౌర లాగిన్ పేజీలో పాస్‌వర్డ్ మర్చిపోయారా ఎంచుకోండి. ఇమెయిల్‌లో వచ్చిన ఆరు అంకెల కోడ్ పది నిమిషాల్లో నమోదు చేయండి. కోడ్ ఎవరితోనూ పంచుకోవద్దు.
+reportSearch|Search by ID, issue or place|आईडी, समस्या या जगह खोजें|ఐడీ, సమస్య లేదా ప్రాంతం వెతకండి
+clearFilters|Clear filters|फ़िल्टर हटाएँ|ఫిల్టర్లు తొలగించండి
+newest|Newest first|सबसे नए पहले|కొత్తవి ముందు
+oldest|Oldest first|सबसे पुराने पहले|పాతవి ముందు
+popular|Most supported|सबसे ज़्यादा समर्थन|ఎక్కువ మద్దతు
+sortBy|Sort by|क्रम तय करें|వరుస క్రమం
+pinReport|Pin complaint on this device|इस डिवाइस पर शिकायत पिन करें|ఈ పరికరంలో ఫిర్యాదును పిన్ చేయండి
+unpinReport|Unpin complaint|शिकायत अनपिन करें|పిన్ తొలగించండి
+pinned|Pinned|पिन किए गए|పిన్ చేసినవి
+homeShort|Home|होम|హోమ్
+mapShort|Map|नक्शा|మ్యాప్
+reportShort|Report|शिकायत|ఫిర్యాదు
+trackShort|Track|स्थिति|స్థితి
+peopleShort|Community|समुदाय|సమాజం
+jumpSearch|Search pages or enter a complaint ID|पेज खोजें या शिकायत आईडी डालें|పేజీ వెతకండి లేదా ఫిర్యాదు ఐడీ ఇవ్వండి
+quickFind|Quick search|त्वरित खोज|త్వరిత శోధన
+recentReports|Recent complaints|हाल की शिकायतें|ఇటీవలి ఫిర్యాదులు
+copyId|Copy ID|आईडी कॉपी करें|ఐడీ కాపీ చేయండి
+copiedId|Complaint ID copied|शिकायत आईडी कॉपी हो गई|ఫిర్యాదు ఐడీ కాపీ అయింది
+saveQr|Save QR code|क्यूआर कोड सेव करें|QR కోడ్ సేవ్ చేయండి
+qrHelp|Scan and sign in to track this complaint.|स्कैन करें और स्थिति देखने के लिए साइन इन करें।|ఫిర్యాదు స్థితి చూడటానికి స్కాన్ చేసి లాగిన్ అవ్వండి.
+pinHint|Use the pin beside a complaint to keep it at the top on this device.|इस डिवाइस पर शिकायत सबसे ऊपर रखने के लिए उसके पास का पिन दबाएँ।|ఈ పరికరంలో ఫిర్యాదు పైన కనిపించడానికి పక్కన ఉన్న పిన్ నొక్కండి.
+pinSessionOnly|Pins will only last until you leave this page.|इस पेज से जाने पर पिन हट जाएँगे।|ఈ పేజీ నుంచి వెళ్లగానే పిన్‌లు తొలగిపోతాయి.
+noResults|No results. Try another search.|कोई परिणाम नहीं मिला। दोबारा खोजें।|ఫలితాలు లేవు. మరో పదంతో వెతకండి.
+copyManually|Select the complaint ID and copy it manually.|शिकायत आईडी चुनकर कॉपी करें।|ఫిర్యాదు ఐడీని ఎంచుకుని కాపీ చేయండి.
+checklist|Report checklist|शिकायत की जाँच सूची|ఫిర్యాదు చెక్‌లిస్ట్
+confirmShort|Consent|सहमति|సమ్మతి
+reviewPrivacy|Privacy and consent|गोपनीयता और सहमति|గోప్యత, సమ్మతి
+nextTask|Next step|अगला चरण|తదుపరి దశ
+titleHint|e.g. Streetlight out near the bus stop|जैसे, बस स्टॉप के पास स्ट्रीटलाइट बंद है|ఉదా. బస్ స్టాప్ దగ్గర వీధి దీపం వెలగడం లేదు
+doneStep|Complete|पूरा हुआ|పూర్తయింది
+rating|Rate the repair|मरम्मत का मूल्यांकन करें|పని నాణ్యతకు రేటింగ్ ఇవ్వండి
+demoRecord|Demo|डेमो|డెమో
+mapCenter|Map centre|नक्शे का केंद्र|మ్యాప్ మధ్య బిందువు
+tilesError|Some map tiles could not load. Check your connection.|नक्शे के कुछ हिस्से लोड नहीं हुए। अपना इंटरनेट जाँचें।|మ్యాప్‌లోని కొన్ని భాగాలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ చూడండి.
+mapResults|Issues on map|नक्शे पर समस्याएँ|మ్యాప్‌లో సమస్యలు
+officerTitle|Municipal officer dashboard|नगर अधिकारी डैशबोर्ड|పురపాలక అధికారి డ్యాష్‌బోర్డ్
+workerTitle|Field assignments|फ़ील्ड कार्य|క్షేత్రస్థాయి పనులు
+alertsUnread|Unread alerts|बिना पढ़ी सूचनाएँ|చదవని నోటిఫికేషన్లు
+workAlerts|Assignment updates|काम की जानकारी|పనుల సమాచారం
+activityAlerts|Municipal updates|नगरपालिका अपडेट|పురపాలక సమాచారం
+csvExport|Export CSV|CSV डाउनलोड करें|CSV డౌన్‌లోడ్ చేయండి
+pdfExport|Export PDF|PDF डाउनलोड करें|PDF డౌన్‌లోడ్ చేయండి
+reportStats|City performance|शहर का प्रदर्शन|నగర పనితీరు
+dataSource|Civic data · May include demonstration reports|नागरिक डेटा · डेमो शिकायतें शामिल हो सकती हैं|పౌర సమాచారం · డెమో ఫిర్యాదులు కూడా ఉండవచ్చు
+avgHours|Average resolution time|औसत समाधान समय|సగటు పరిష్కార సమయం
+caseCount|Complaints|शिकायतें|ఫిర్యాదులు
+byCity|Complaints by city|शहर के अनुसार शिकायतें|నగరాల వారీగా ఫిర్యాదులు
+byCategory|Issues by category|श्रेणी के अनुसार समस्याएँ|వర్గాల వారీగా సమస్యలు
+beforeAfter|Before and after repairs|मरम्मत से पहले और बाद में|మరమ్మతుకు ముందు, తర్వాత
+botIntro|How can I help? Ask about a local issue or enter a complaint ID to check its status.|मैं कैसे मदद करूँ? किसी स्थानीय समस्या के बारे में पूछें या स्थिति देखने के लिए शिकायत आईडी डालें।|ఎలా సహాయపడగలను? స్థానిక సమస్య గురించి అడగండి లేదా ఫిర్యాదు ఐడీతో స్థితి తెలుసుకోండి.
+botPothole|How do I report a pothole?|सड़क पर गड्ढे की शिकायत कैसे करूँ?|రోడ్డు గుంతల ఫిర్యాదు ఎలా చేయాలి?
+botWater|Who fixes water leaks?|पानी का रिसाव कौन ठीक करता है?|నీటి లీకేజీని ఎవరు సరిచేస్తారు?
+botSafety|Monsoon flood safety tips|बाढ़ से बचाव के उपाय|వరదల్లో భద్రతా సూచనలు
+botAsk|Ask a question or enter an ID|सवाल पूछें या आईडी डालें|ప్రశ్న అడగండి లేదా ఐడీ ఇవ్వండి
+botSend|Send|भेजें|పంపండి
+photoUnavailable|Photo unavailable|फ़ोटो उपलब्ध नहीं है|ఫోటో అందుబాటులో లేదు
+loadingPhoto|Loading photo…|फ़ोटो लोड हो रही है…|ఫోటో లోడ్ అవుతోంది…
+beforeRepair|Before|पहले|ముందు
+afterRepair|After|बाद में|తర్వాత
 `;
 export const strings = {};
 for (const line of source.trim().split('\n')) {

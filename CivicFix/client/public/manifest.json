@@ -1,10 +1,10 @@
 {
-  "name": "CivicFix — Smart Civic Problem Resolution",
+  "name": "CivicFix — Report and track local issues",
   "short_name": "CivicFix",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#2563EB",
+  "background_color": "#f4f8f6",
+  "theme_color": "#006856",
   "description": "Report. Track. Resolve. Build a Better Society.",
   "icons": [
     {

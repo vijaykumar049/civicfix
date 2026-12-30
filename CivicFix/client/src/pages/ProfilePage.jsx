@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { UserRound, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import api, { extractErrorMessage } from '../services/api';
@@ -44,25 +45,32 @@ export default function ProfilePage() {
       setPwBusy(false);
     }
   }
-  return <div className="page" style={{ maxWidth: 670 }}>
-    <h1>{t('profile')}</h1>
+  return <div className="page account-page">
+    <div className="account-banner">
+      <span className="badge-icon">{user.name.slice(0,1).toUpperCase()}</span>
+      <div><h1>{user.name}</h1><p className="muted">{user.email}</p></div>
+    </div>
+    <div className={user.authProvider === 'google' ? 'account-single' : 'grid-two'}>
     <form className="panel stack" onSubmit={save}>
-      <label className="field">{t('fullName')}<input name="name" defaultValue={user.name} required minLength={2} maxLength={120}/></label>
-      <label className="field">{t('emailAddress')}<input readOnly value={user.email}/></label>
-      <label className="field">{t('phoneOptional')}<input name="phone" type="tel" defaultValue={user.phone} maxLength={30}/></label>
-      <label className="field">{t('cityLabel')}<input name="city" defaultValue={user.city} required maxLength={80}/></label>
+      <h2 className="flex gap-2 items-center"><UserRound size={20}/>{t('profile')}</h2>
+      <label className="field">{t('fullName')}<input autoComplete="name" name="name" defaultValue={user.name} required minLength={2} maxLength={120}/></label>
+      <label className="field">{t('emailAddress')}<input className="readonly" readOnly autoComplete="email" value={user.email}/></label>
+      <label className="field">{t('phoneOptional')}<input autoComplete="tel" name="phone" type="tel" defaultValue={user.phone} maxLength={30}/></label>
+      <label className="field">{t('cityLabel')}<input autoComplete="address-level2" name="city" defaultValue={user.city} required maxLength={80}/></label>
       <label className="field">{t('preferredLang')}<select key={lang} name="preferredLanguage" defaultValue={lang}>
         {supportedLanguages.map(l => <option key={l.code} value={l.code}>{l.nativeName}</option>)}</select></label>
       <button className="primary" disabled={busy}>{t(busy ? 'pleaseWait' : 'save')}</button>
     </form>
     {user.authProvider !== 'google' && (
       <form className="panel stack" onSubmit={updatePw}>
-        <h2>{t('changePasswordTitle')}</h2>
-        <label className="field">{t('currentPassword')}<input type="password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} disabled={pwBusy}/></label>
-        <label className="field">{t('newPassword')}<input type="password" required minLength={8} placeholder={t('passwordRule')} value={newPassword} onChange={e => setNewPassword(e.target.value)} disabled={pwBusy}/></label>
-        <label className="field">{t('confirmNewPassword')}<input type="password" required minLength={8} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} disabled={pwBusy}/></label>
-        <button className="secondary" disabled={pwBusy}>{t(pwBusy ? 'pleaseWait' : 'changePasswordTitle')}</button>
+        <h2 className="flex gap-2 items-center"><LockKeyhole size={20}/>{t('changePasswordTitle')}</h2>
+        <input type="text" className="sr-only" tabIndex={-1} readOnly value={user.email} autoComplete="username" aria-label={t('emailAddress')}/>
+        <label className="field">{t('currentPassword')}<input type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} disabled={pwBusy}/></label>
+        <label className="field">{t('newPassword')}<input type="password" autoComplete="new-password" required minLength={8} placeholder={t('passwordRule')} value={newPassword} onChange={e => setNewPassword(e.target.value)} disabled={pwBusy}/></label>
+        <label className="field">{t('confirmNewPassword')}<input type="password" autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} disabled={pwBusy}/></label>
+        <button className="secondary" disabled={pwBusy}><ShieldCheck size={17}/>{t(pwBusy ? 'pleaseWait' : 'changePasswordTitle')}</button>
       </form>
     )}
+    </div>
   </div>;
 }

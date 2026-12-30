@@ -1,29 +1,36 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useParams, Navigate } from 'react-router-dom';
-import { Mail, Eye, EyeOff, LockKeyhole, ArrowRight, UserRound, MapPin, ShieldCheck, ChevronDown } from 'lucide-react';
+import { Mail, Eye, EyeOff, LockKeyhole, ArrowRight, UserRound, MapPin, Play, X, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Brand, LanguageSwitch } from '../components/Brand';
+import PortalGuide, { PortalHeader } from '../components/PortalGuide';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 import PasswordResetForm from '../components/PasswordResetForm';
 
 export default function LoginPage({ signup = false, recovery = false }) {
   const { role = 'citizen' } = useParams();
   const { t } = useLanguage();
+  const [panel, setPanel] = useState('');
   if (!['citizen','officer','worker','admin'].includes(role)) return <Navigate to="/login" replace />;
-  return <main className="auth-page">
-    <section className="auth-art">
-      <Brand />
-      <div className="art-message"><h2>{t('heroLine1')}<br/><em>{t('heroLine2')}</em></h2>
+  return <div className={'auth-page' + (signup ? ' is-signup' : '')}>
+    <div className="portal-scene" aria-hidden="true">
+      <img src="/riverfront.webp" fetchpriority="high" alt="" />
+    </div>
+    <PortalHeader role={role} show={setPanel} />
+    <main className="auth-stage">
+      <section className="art-message">
+        <h2>{t('heroLine1')}<br/><em>{t('heroLine2')}</em></h2>
         <p>{t('heroCopy')}</p>
-      </div>
-      <img src="/cityscape.svg" alt="" className="cityscape" />
-    </section>
-    <section className="auth-side">
-      <div className="auth-top"><div className="mobile-logo"><Brand /></div><LanguageSwitch /></div>
-      {recovery ? <PasswordResetForm /> : <LoginForm key={role + signup} role={role} signup={signup} />}
-    </section>
-  </main>;
+        <button className="guide-trigger" onClick={() => setPanel('guide')}>
+          <span><Play size={13} fill="currentColor" strokeWidth={1.8}/></span>{t('howWorks')}
+        </button>
+      </section>
+      <section className="auth-side">
+        {recovery ? <PasswordResetForm /> : <LoginForm key={role + signup} role={role} signup={signup} />}
+      </section>
+    </main>
+    {panel && <PortalGuide panel={panel} show={setPanel}/>}
+  </div>;
 }
 
 function LoginForm({ role, signup }) {
@@ -35,6 +42,7 @@ function LoginForm({ role, signup }) {
   const [error, setError] = useState('');
   const isCitizen = role === 'citizen';
   const admin = role === 'admin';
+  const tracking = location.state?.from?.match(/^\/track\/([a-z0-9-]{1,100})$/i)?.[1];
   const forgotLink = <Link className="link" to="/forgot-password" state={location.state}>{t('forgotPassword')}</Link>;
 
   async function signInWithGoogle(credential) {
@@ -79,11 +87,14 @@ function LoginForm({ role, signup }) {
   return <div className={'auth-form ' + (signup ? 'signup' : '')}>
     <h1>{t(signup ? 'createAccount' : admin ? 'adminSignIn' : role === 'citizen' ? 'welcomeBack' : role + 'SignIn')}</h1>
     <p className="auth-lede">{t(signup ? 'newAccountInfo' : admin ? 'adminInfo' : role === 'citizen' ? 'signInInfo' : 'staffInfo')}</p>
+    {tracking && <div className="tracking-intent"><Search size={16}/><span>{t('trackId')} · {tracking}</span>
+      <Link to={location.pathname} replace aria-label={t('cancel')}><X size={16}/></Link>
+    </div>}
     {isCitizen && <GoogleAuthButton signup={signup} busy={busy} onCredential={signInWithGoogle} />}
     <form onSubmit={submit}>
       {signup && <div className="auth-pair">{field('name','fullName',UserRound,{autoComplete:'name', minLength:2, maxLength:120})}
         {field('city','cityLabel',MapPin,{autoComplete:'address-level2',maxLength:80})}</div>}
-      {field('email','emailAddress',Mail,{type:'email',autoComplete:'username', placeholder:t('emailHint'), maxLength:254})}
+      {field('email','emailAddress',Mail,{type:'email',autoComplete:'username', placeholder:'name@example.com', maxLength:254})}
       {field('password','passwordLabel',LockKeyhole,{type:visible ? 'text' : 'password',autoComplete:signup ? 'new-password' : 'current-password',placeholder:t(signup ? 'passwordRule' : 'passwordHint'),minLength:signup ? 8 : 1})}
       {signup && field('confirm','confirmPassword',LockKeyhole,{type:visible ? 'text' : 'password',autoComplete:'new-password',placeholder:t('repeatPassword')})}
       {error && <div className="notice error" role="alert">{t(error)}</div>}
@@ -94,11 +105,5 @@ function LoginForm({ role, signup }) {
       : <>{t('newUserPrompt')} <Link to="/signup" state={location.state}>{t('createAccount')}</Link></>}
     </div>
     {signup && <div className="auth-link signup-forgot">{forgotLink}</div>}
-    {!signup && <div className="staff-links">
-      {!admin && <Link to="/login/admin"><ShieldCheck size={16}/>{t('adminSignIn')}</Link>}
-      <details><summary>{t('staffSignIn')}<ChevronDown size={14}/></summary><div>
-        {['officer','worker'].map(r => <Link key={r} to={'/login/' + r} onClick={e => { e.currentTarget.closest('details').open = false; setError(''); }}>{t(r + 'SignIn')}</Link>)}
-      </div></details>
-    </div>}
   </div>;
 }

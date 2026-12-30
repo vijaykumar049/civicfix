@@ -52,7 +52,12 @@ export default function GoogleAuthButton({ signup, busy, onCredential }) {
     setState('loading');
 
     async function setup() {
-      const { data } = await api.get('/auth/google-config', { signal, timeout: 8000 });
+      // Render may be waking up. Retry this read once before showing a manual retry.
+      const readConfig = timeout => api.get('/auth/google-config', { signal, timeout });
+      const { data } = await readConfig(8000).catch(error => {
+        if (signal.aborted || (error.response && error.response.status < 500)) throw error;
+        return readConfig(25000);
+      });
       if (signal.aborted) return;
       if (!data?.enabled || !data.clientId) return setState('googleNotConfigured');
       const google = await loadGoogleIdentity();
@@ -107,6 +112,6 @@ export default function GoogleAuthButton({ signup, busy, onCredential }) {
       {t(state)}{' '}
       <button className="link" type="button" disabled={busy} onClick={() => setAttempt(v => v + 1)}>{t('retry')}</button>
     </p>}
-    <div className="auth-divider">{t('orContinueWith')}</div>
+    <div className="auth-divider">{t(signup ? 'emailSignup' : 'emailSignin')}</div>
   </div>;
 }

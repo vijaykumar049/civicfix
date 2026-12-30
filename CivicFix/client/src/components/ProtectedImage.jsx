@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import api from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 
 function protectedUpload(src) {
@@ -12,7 +13,8 @@ function protectedUpload(src) {
   } catch { return null; }
 }
 
-export default function ProtectedImage({ src, alt = '', className = '', style, onError, ...props }) {
+export default function ProtectedImage({ src, alt = '', className = '', style, onError, fallback, ...props }) {
+  const { t } = useLanguage();
   const { user } = useAuth() || {};
   const accountId = user?.id || '';
   const protectedUrl = protectedUpload(src);
@@ -55,8 +57,9 @@ export default function ProtectedImage({ src, alt = '', className = '', style, o
     : src;
   const failed = !src || failedSource === sourceKey || (protectedUrl && loaded?.source === sourceKey && !loaded.url);
   if (failed || !imageSrc) {
-    return <div role="img" aria-label={alt || 'Complaint evidence'} style={style} className={`${className} flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs text-center`}>
-      {failed ? 'Photo unavailable' : 'Loading photo…'}
+    if (fallback) return fallback;
+    return <div role="img" aria-label={alt || t('photo')} style={style} className={`${className} flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 text-xs text-center`}>
+      {t(failed ? 'photoUnavailable' : 'loadingPhoto')}
     </div>;
   }
   return <img {...props} className={className} style={style} src={imageSrc} alt={alt} onError={event => { setFailedSource(sourceKey); onError?.(event); }} />;

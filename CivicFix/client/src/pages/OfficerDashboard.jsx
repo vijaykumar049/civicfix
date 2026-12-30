@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Download, AlertTriangle, CheckCircle2, UserCheck, Clock, Flag, ScanSearch, ShieldCheck, ShieldAlert, Eye, XCircle, MapPin, Bell, CheckCheck } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
 import api, { extractErrorMessage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import ImageVerificationCard from '../components/ImageVerificationCard';
 import ComplaintMap from '../components/ComplaintMap';
@@ -17,6 +18,7 @@ const REJECTION_PRESETS = [
 ];
 
 export default function OfficerDashboard() {
+  const { t } = useLanguage();
   const { addToast, revision, unreadCount, notifications, markNotificationRead, markAllRead } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -252,19 +254,19 @@ export default function OfficerDashboard() {
       : data?.complaints || [];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="staff-workspace max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="workspace-title flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-            Municipality-Wide Single Officer Console • Unread Alerts: {unreadCount}
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+            {t('portalOfficer')} · {t('alertsUnread')} ({unreadCount})
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold">Municipal Officer Dashboard</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold">{t('officerTitle')}</h1>
         </div>
         <button
           onClick={handleExportCsv}
-          className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 hover:bg-[#2563EB]"
+          className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 hover:bg-[#00715e]"
         >
-          <Download className="w-4 h-4" /> Export Municipality CSV
+          <Download className="w-4 h-4" /> {t('csvExport')}
         </button>
       </div>
 
@@ -274,15 +276,15 @@ export default function OfficerDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display font-bold text-sm flex items-center gap-2">
               <Bell className="w-4 h-4 text-violet-600" />
-              Municipal Officer Alerts &amp; Activity ({unreadCount} unread)
+              {t('activityAlerts')} ({unreadCount})
             </h2>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={() => markAllRead().catch(() => {})}
-                className="text-xs font-semibold text-[#2563EB] flex items-center gap-1 hover:underline"
+                className="text-xs font-semibold text-[var(--primary)] flex items-center gap-1 hover:underline"
               >
-                <CheckCheck className="w-3.5 h-3.5" /> Mark all read
+                <CheckCheck className="w-3.5 h-3.5" /> {t('markAllRead')}
               </button>
             )}
           </div>
@@ -321,7 +323,7 @@ export default function OfficerDashboard() {
                           openInspectModal(target);
                           if (!n.isRead) markNotificationRead(n._id).catch(() => {});
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[#2563EB] text-white text-[11px] font-semibold"
+                        className="px-2.5 py-1 rounded-lg bg-[#00715e] text-white text-[11px] font-semibold"
                       >
                         Review Complaint
                       </button>
@@ -346,7 +348,7 @@ export default function OfficerDashboard() {
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
         {[
-          { label: 'Total Queue', val: data?.stats?.total || 0, icon: CheckCircle2, color: 'text-[#2563EB]' },
+          { label: 'Total Queue', val: data?.stats?.total || 0, icon: CheckCircle2, color: 'text-[var(--primary)]' },
           { label: 'Needs Approval', val: data?.stats?.submitted || 0, icon: Clock, color: 'text-amber-500' },
           { label: 'Approved / Ready', val: data?.stats?.approved || 0, icon: UserCheck, color: 'text-emerald-600' },
           { label: 'In Progress / Assigned', val: (data?.stats?.assigned || 0) + (data?.stats?.inProgress || 0), icon: Flag, color: 'text-indigo-500' },
@@ -371,13 +373,13 @@ export default function OfficerDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display font-bold text-base flex items-center gap-2">
-              <ScanSearch className="w-4 h-4 text-[#2563EB]" /> AI Fake-Image &amp; Duplicate Photo Forensics Scanner
+              <ScanSearch className="w-4 h-4 text-[var(--primary)]" /> AI Fake-Image &amp; Duplicate Photo Forensics Scanner
             </h2>
             <p className="text-xs text-slate-500">
               Upload any suspicious complaint image to inspect AI generator tags (Midjourney, DALL-E, Stable Diffusion, Firefly), camera EXIF markers, and database photo reuse.
             </p>
           </div>
-          <label className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          <label className="px-4 py-2 rounded-xl bg-[#00715e] hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
             {scanning ? 'Scanning...' : 'Scan Image File'}
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleScanFile} className="hidden" />
           </label>
@@ -403,7 +405,7 @@ export default function OfficerDashboard() {
                 onClick={() => setFilterTab(t.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
                   filterTab === t.id
-                    ? 'bg-[#2563EB] text-white'
+                    ? 'bg-[#00715e] text-white'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -432,7 +434,7 @@ export default function OfficerDashboard() {
                 const imgPct = Math.round((c.imageVerification?.authenticityScore ?? 0.88) * 100);
                 return (
                   <tr key={c._id}>
-                    <td className="py-3 pr-3 font-mono font-bold text-[#2563EB]">
+                    <td className="py-3 pr-3 font-mono font-bold text-[var(--primary)]">
                       <Link to={`/track/${c.complaintId}`} className="hover:underline">
                         {c.complaintId}
                       </Link>
@@ -504,7 +506,7 @@ export default function OfficerDashboard() {
                       {['Approved', 'Verified', 'Reopened', 'Assigned'].includes(c.status) && (
                         <button
                           onClick={() => openAssignModal(c)}
-                          className="px-2 py-1 rounded-lg bg-blue-50 text-[#2563EB] font-semibold hover:bg-blue-100"
+                          className="px-2 py-1 rounded-lg bg-blue-50 text-[var(--primary)] font-semibold hover:bg-blue-100"
                         >
                           Assign Worker
                         </button>
@@ -551,7 +553,7 @@ export default function OfficerDashboard() {
             <div className="civic-card max-w-2xl w-full p-6 space-y-4 my-8">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-mono font-bold text-[#2563EB]">{inspectComplaint.complaintId}</span>
+                  <span className="text-xs font-mono font-bold text-[var(--primary)]">{inspectComplaint.complaintId}</span>
                   <h3 className="font-display text-lg font-bold">{inspectComplaint.title}</h3>
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
@@ -568,7 +570,7 @@ export default function OfficerDashboard() {
                   </div>
                   <div><strong>Address:</strong> {inspectComplaint.address}</div>
                   <div className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <MapPin className="w-3.5 h-3.5 text-[var(--primary)]" />
                     <strong>GPS:</strong>{' '}
                     {cLat != null && cLng != null ? `${Number(cLat).toFixed(5)}, ${Number(cLng).toFixed(5)}` : 'N/A'}
                   </div>
@@ -664,7 +666,7 @@ export default function OfficerDashboard() {
                     type="button"
                     disabled={busy}
                     onClick={() => handleVerifyOrReject('approve', false)}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
                   >
                     Approve Only
                   </button>
@@ -672,7 +674,7 @@ export default function OfficerDashboard() {
                     type="button"
                     disabled={busy}
                     onClick={() => handleVerifyOrReject('approve', true)}
-                    className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl bg-[#00715e] hover:bg-emerald-800 text-white text-xs font-semibold"
                   >
                     Approve &amp; Assign Worker
                   </button>
@@ -785,7 +787,7 @@ export default function OfficerDashboard() {
                   type="button"
                   disabled={busy}
                   onClick={() => handleVerifyCompletion('resolve')}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                  className="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"
                 >
                   Finish Complaint (Mark Resolved)
                 </button>
@@ -912,7 +914,7 @@ export default function OfficerDashboard() {
                 <button
                   type="submit"
                   disabled={busy || (isDifferentWard && !allowCrossWard)}
-                  className="px-5 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#00715e] text-white text-xs font-semibold disabled:opacity-50"
                 >
                   {busy ? 'Assigning...' : 'Confirm Assignment'}
                 </button>
@@ -932,7 +934,7 @@ export default function OfficerDashboard() {
                 <XAxis dataKey="ward" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="total" name="Total" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="total" name="Total" fill="#00715e" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="resolved" name="Resolved" fill="#10B981" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -949,7 +951,7 @@ export default function OfficerDashboard() {
                   <div className="text-slate-500">{wp.city}</div>
                 </div>
                 <div className="flex gap-3">
-                  <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-[#2563EB] font-semibold">
+                  <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-[var(--primary)] font-semibold">
                     Active: {wp.activeCount}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-[#10B981] font-semibold">

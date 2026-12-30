@@ -223,8 +223,8 @@ export default function AdminDashboard() {
   const filteredUsers = (data?.users || []).filter((u) => (roleFilter === 'all' ? true : u.role === roleFilter));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="staff-workspace max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="workspace-title flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-amber-600">
             {t('adminOnlyBadge')}
@@ -234,14 +234,14 @@ export default function AdminDashboard() {
         <div className="flex flex-wrap gap-2">
           <Link
             to="/admin/verification-queue"
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5"
           >
             <ShieldCheck className="w-4 h-4" />
             {t('portalVerification')} ({k.manualReviewPending || 0})
           </Link>
           <button
             onClick={handleEscalate}
-            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center gap-1.5"
           >
             <Zap className="w-4 h-4" /> {t('runOverdue')}
           </button>
@@ -249,13 +249,13 @@ export default function AdminDashboard() {
             onClick={() => downloadExport('csv')}
             className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"
           >
-            <Download className="w-4 h-4" /> Export CSV
+            <Download className="w-4 h-4" /> {t('csvExport')}
           </button>
           <button
             onClick={() => downloadExport('pdf')}
-            className="px-3.5 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl bg-[#00715e] text-white text-xs font-semibold flex items-center gap-1.5"
           >
-            <FileText className="w-4 h-4" /> Export PDF
+            <FileText className="w-4 h-4" /> {t('pdfExport')}
           </button>
         </div>
       </div>
@@ -299,7 +299,7 @@ export default function AdminDashboard() {
               onClick={() => setTab(item.id)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
                 tab === item.id
-                  ? 'bg-[#2563EB] text-white'
+                  ? 'bg-[#00715e] text-white'
                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
               }`}
             >
@@ -328,7 +328,7 @@ export default function AdminDashboard() {
                     onClick={() => setComplaintStatusFilter(st)}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold ${
                       complaintStatusFilter === st
-                        ? 'bg-[#2563EB] text-white'
+                        ? 'bg-[#00715e] text-white'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -352,7 +352,7 @@ export default function AdminDashboard() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {visibleComplaints.map((c) => (
                     <tr key={c._id}>
-                      <td className="py-2.5 pr-3 font-mono font-bold text-[#2563EB]">
+                      <td className="py-2.5 pr-3 font-mono font-bold text-[var(--primary)]">
                         <Link to={`/track/${c.complaintId}`} className="hover:underline">
                           {c.complaintId}
                         </Link>
@@ -405,7 +405,7 @@ export default function AdminDashboard() {
                   <XAxis dataKey="code" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="total" name="Total" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="total" name="Total" fill="#00715e" radius={[6, 6, 0, 0]} />
                   <Bar dataKey="resolved" name="Resolved" fill="#10B981" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -435,7 +435,7 @@ export default function AdminDashboard() {
         <div className="grid lg:grid-cols-12 gap-6">
           <form onSubmit={handleCreateUser} className="lg:col-span-4 civic-card p-5 space-y-3 h-fit">
             <h3 className="font-display font-bold text-base flex items-center gap-1.5">
-              <Plus className="w-4 h-4 text-[#2563EB]" /> Provision Account by Category
+              <Plus className="w-4 h-4 text-[var(--primary)]" /> Provision Account by Category
             </h3>
             <p className="text-[11px] text-slate-500">
               Only Administrators can create Municipal Officer and Field Worker accounts. Staff must change their temporary password on first login.
@@ -539,7 +539,7 @@ export default function AdminDashboard() {
                 </select>
               </>
             )}
-            <button type="submit" className="w-full py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">
+            <button type="submit" className="w-full py-2.5 rounded-xl bg-[#00715e] text-white text-xs font-semibold">
               Create Authorized Account
             </button>
           </form>
@@ -560,7 +560,7 @@ export default function AdminDashboard() {
                     onClick={() => setRoleFilter(f.id)}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold ${
                       roleFilter === f.id
-                        ? 'bg-[#2563EB] text-white'
+                        ? 'bg-[#00715e] text-white'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -659,13 +659,13 @@ export default function AdminDashboard() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display font-bold text-base flex items-center gap-2">
-                  <ScanSearch className="w-4 h-4 text-[#2563EB]" /> Test AI Fake / AI-Generated Image Detection
+                  <ScanSearch className="w-4 h-4 text-[var(--primary)]" /> Test AI Fake / AI-Generated Image Detection
                 </h3>
                 <p className="text-xs text-slate-500">
                   Checks JPEG/PNG/WebP metadata for AI generators (Midjourney, DALL-E, Stable Diffusion, Firefly), camera EXIF signatures, and SHA-256 photo reuse.
                 </p>
               </div>
-              <label className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+              <label className="px-4 py-2 rounded-xl bg-[#00715e] hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
                 {scanning ? 'Analyzing...' : 'Upload Test Photo'}
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleScanFile} className="hidden" />
               </label>
@@ -694,7 +694,7 @@ export default function AdminDashboard() {
                     const pct = Math.round((c.imageVerification?.authenticityScore ?? 0.88) * 100);
                     return (
                       <tr key={c._id}>
-                        <td className="py-2.5 pr-3 font-mono font-bold text-[#2563EB]">
+                        <td className="py-2.5 pr-3 font-mono font-bold text-[var(--primary)]">
                           <Link to={`/track/${c.complaintId}`} className="hover:underline">
                             {c.complaintId}
                           </Link>
@@ -759,7 +759,7 @@ export default function AdminDashboard() {
                 onChange={(e) => setNewDept({ ...newDept, name: e.target.value })}
                 className="col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
               />
-              <button type="submit" className="col-span-3 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">
+              <button type="submit" className="col-span-3 py-2 rounded-xl bg-[#00715e] text-white text-xs font-semibold">
                 Add Department
               </button>
             </form>
@@ -838,7 +838,7 @@ export default function AdminDashboard() {
             {(data?.settings || []).map((s) => (
               <div key={s._id} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="font-mono font-bold text-[#2563EB]">{s.key}</div>
+                  <div className="font-mono font-bold text-[var(--primary)]">{s.key}</div>
                   <button
                     type="button"
                     onClick={async () => {
@@ -853,7 +853,7 @@ export default function AdminDashboard() {
                         addToast(err?.response?.data?.error || 'Invalid JSON format.', 'error');
                       }
                     }}
-                    className="px-3 py-1 rounded-lg bg-[#2563EB] text-white text-[11px] font-semibold"
+                    className="px-3 py-1 rounded-lg bg-[#00715e] text-white text-[11px] font-semibold"
                   >
                     Save
                   </button>
@@ -878,7 +878,7 @@ export default function AdminDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display font-bold text-lg flex items-center gap-2">
-                <Bell className="w-5 h-5 text-[#2563EB]" /> {t('adminActivityNotices')}
+                <Bell className="w-5 h-5 text-[var(--primary)]" /> {t('adminActivityNotices')}
               </h3>
               <p className="text-xs text-slate-500">
                 All platform activities (registrations, logins, submissions, reviews, assignments, verifications, votes, and escalations) are automatically sent here in real time.
@@ -896,7 +896,7 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={markAllRead}
-                  className="px-3 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-semibold"
+                  className="px-3 py-1.5 rounded-xl bg-[#00715e] text-white text-xs font-semibold"
                 >
                   {t('markAllRead')}
                 </button>
@@ -950,7 +950,7 @@ export default function AdminDashboard() {
                 <tr key={log._id}>
                   <td className="py-2 pr-3 text-slate-500">{new Date(log.createdAt).toLocaleString()}</td>
                   <td className="py-2 pr-3">{log.actorEmail} ({log.actorRole})</td>
-                  <td className="py-2 pr-3 font-mono font-semibold text-[#2563EB]">{log.action}</td>
+                  <td className="py-2 pr-3 font-mono font-semibold text-[var(--primary)]">{log.action}</td>
                   <td className="py-2 pr-3">{log.resourceType} {log.resourceId}</td>
                   <td className="py-2 text-slate-500">{JSON.stringify(log.details)}</td>
                 </tr>

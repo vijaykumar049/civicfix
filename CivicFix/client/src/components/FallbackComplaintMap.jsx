@@ -56,7 +56,7 @@ export default function FallbackComplaintMap({ complaints, center, zoom, heightC
       for (const item of clusterComplaints(located, showClusters, level)) {
         if (item.type === 'cluster') {
           const icon = L.divIcon({ className: '', iconSize: [36,36], iconAnchor: [18,18],
-            html: '<span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#2563eb;color:#fff;border:2px solid white;font-weight:bold">' + Number(item.count) + '</span>' });
+            html: '<span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#00715e;color:#fff;border:2px solid white;font-weight:bold">' + Number(item.count) + '</span>' });
           L.marker([item.lat,item.lng], { icon, title: item.count + ' complaints' }).on('click', () => map.setView([item.lat,item.lng], Math.min(15, level + 3))).addTo(layer);
           continue;
         }
@@ -64,9 +64,9 @@ export default function FallbackComplaintMap({ complaints, center, zoom, heightC
         const marker = L.circleMarker([item.lat,item.lng], { radius: 10, color: '#fff', weight: 3, fillColor: complaintStatusColor(complaint), fillOpacity: 1 }).addTo(layer);
         const box = document.createElement('div');
         const title = document.createElement('strong'); title.textContent = complaint.title || complaint.complaintId || 'Complaint'; box.append(title);
-        const detail = document.createElement('p'); detail.textContent = [complaint.status, complaint.category].filter(Boolean).join(' · '); box.append(detail);
-        const open = document.createElement('button'); open.type = 'button'; open.textContent = t('trackingId') + ': ' + (complaint.complaintId || '');
-        open.style.cssText = 'color:#2563eb;cursor:pointer;text-align:left;font-weight:600';
+        const detail = document.createElement('p'); detail.textContent = [t(complaint.status), t(complaint.category)].filter(Boolean).join(' · '); box.append(detail);
+        const open = document.createElement('button'); open.type = 'button'; open.textContent = t('trackId') + ' · ' + (complaint.complaintId || '');
+        open.style.cssText = 'color:#00715e;cursor:pointer;text-align:left;font-weight:600';
         open.onclick = () => handlers.current.onOpenTimeline?.(complaint); box.append(open);
         marker.bindPopup(box);
       }
@@ -74,17 +74,17 @@ export default function FallbackComplaintMap({ complaints, center, zoom, heightC
     const slat = Number(selectedPosition?.lat), slng = Number(selectedPosition?.lng);
     if (selectedPosition && valid(slat,slng)) {
       const radius = Number(accuracyRadiusMeters);
-      if (Number.isFinite(radius) && radius > 0) L.circle([slat,slng], { radius: Math.min(radius,500), color:'#2563eb', fillOpacity:0.14 }).addTo(layer);
-      L.circleMarker([slat,slng], { radius: 10, color:'#fff', weight:3, fillColor:'#2563eb', fillOpacity:1 }).addTo(layer);
+      if (Number.isFinite(radius) && radius > 0) L.circle([slat,slng], { radius: Math.min(radius,500), color:'#00715e', fillOpacity:0.14 }).addTo(layer);
+      L.circleMarker([slat,slng], { radius: 10, color:'#fff', weight:3, fillColor:'#00715e', fillOpacity:1 }).addTo(layer);
     }
     return () => { layer.remove(); };
   }, [map, complaints, selectable, selectedPosition, accuracyRadiusMeters, showHeatmap, showClusters, level, t]);
 
-  return <div className={'relative w-full overflow-hidden rounded-2xl border border-slate-200 ' + heightClass}>
+  return <div className={'relative isolate w-full overflow-hidden rounded-2xl border border-slate-200 ' + heightClass}>
     <div ref={root} className="w-full h-full isolate" />
     <div className="absolute top-3 right-3 z-[1000] bg-white rounded-md p-2 text-xs font-semibold text-slate-700 shadow">
       OpenStreetMap {onUseGoogle && <button type="button" className="ml-2 text-blue-700 underline" onClick={onUseGoogle}>Google Maps</button>}
     </div>
-    {tileError && <div role="status" className="absolute top-16 left-3 right-3 z-[1000] rounded-md bg-white text-xs p-2 text-slate-700">Some map tiles could not load. Check your internet connection.</div>}
+    {tileError && <div role="status" className="absolute top-16 left-3 right-3 z-[1000] rounded-md bg-white text-xs p-2 text-slate-700">{t('tilesError')}</div>}
   </div>;
 }

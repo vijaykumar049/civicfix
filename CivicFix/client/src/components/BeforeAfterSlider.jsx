@@ -1,13 +1,15 @@
+import { useLanguage } from '../context/LanguageContext';
 import ProtectedImage from './ProtectedImage';
 import React, { useState } from 'react';
 
 export default function BeforeAfterSlider({
   beforeImage,
   afterImage,
-  beforeLabel = 'Before',
-  afterLabel = 'After',
+  beforeLabel,
+  afterLabel,
   className = '',
 }) {
+  const { t } = useLanguage();
   const [position, setPosition] = useState(50);
 
   return (
@@ -16,7 +18,7 @@ export default function BeforeAfterSlider({
         {/* After image (full width base) */}
         <ProtectedImage
           src={afterImage}
-          alt={afterLabel}
+          alt={afterLabel || t('afterRepair')}
           className="absolute inset-0 w-full h-full object-cover"
           draggable={false}
         />
@@ -28,7 +30,7 @@ export default function BeforeAfterSlider({
         >
           <ProtectedImage
             src={beforeImage}
-            alt={beforeLabel}
+            alt={beforeLabel || t('beforeRepair')}
             className="w-full h-full object-cover"
             draggable={false}
           />
@@ -46,10 +48,10 @@ export default function BeforeAfterSlider({
 
         {/* Labels */}
         <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-xs font-semibold backdrop-blur-sm">
-          {beforeLabel}
+          {beforeLabel || t('beforeRepair')}
         </span>
-        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#10B981]/90 text-white text-xs font-semibold backdrop-blur-sm">
-          {afterLabel}
+        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#006856]/90 text-white text-xs font-semibold backdrop-blur-sm">
+          {afterLabel || t('afterRepair')}
         </span>
 
         {/* Accessible range input overlay */}
@@ -58,7 +60,7 @@ export default function BeforeAfterSlider({
           min="0"
           max="100"
           value={position}
-          aria-label="Before and after comparison slider"
+          aria-label={t('beforeAfter')}
           onChange={(e) => setPosition(Number(e.target.value))}
           className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
         />

@@ -3,6 +3,16 @@
   "rewrites": [
     { "source": "/login/:path*", "destination": "/index.html" },
     { "source": "/signup", "destination": "/index.html" },
-    { "source": "/forgot-password", "destination": "/index.html" }
+    { "source": "/forgot-password", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/report", "destination": "/index.html" },
+    { "source": "/track/:path*", "destination": "/index.html" },
+    { "source": "/community", "destination": "/index.html" },
+    { "source": "/map", "destination": "/index.html" },
+    { "source": "/transparency", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/officer", "destination": "/index.html" },
+    { "source": "/worker", "destination": "/index.html" }
   ]
 }

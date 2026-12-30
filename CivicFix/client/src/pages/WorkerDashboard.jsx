@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Wrench, MapPin, Upload, CheckCircle2, MessageSquare, Clock, Bell, CheckCheck } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import LiveLocationGate, { useLiveLocation } from '../components/LiveLocationGate';
@@ -10,6 +11,7 @@ import ProtectedImage from '../components/ProtectedImage';
 import { getServerClockOffset, shiftGpsTimestamp } from '../services/gpsClock';
 
 export default function WorkerDashboard() {
+  const { t } = useLanguage();
   const { user, addToast, revision, unreadCount, notifications, markNotificationRead, markAllRead } = useAuth();
   const [data, setData] = useState({ tasks: [], stats: {} });
   const [taskTab, setTaskTab] = useState('all'); // all | active | pending_verification | resolved
@@ -154,12 +156,12 @@ export default function WorkerDashboard() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#10B981]">Field Operations App</span>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold">Municipal Worker Dashboard</h1>
+    <div className="staff-workspace max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="workspace-title">
+        <span className="text-xs font-semibold uppercase tracking-wider">{t('portalWorker')}</span>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold">{t('workerTitle')}</h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-          Logged in as {user?.name} ({user?.email}) • Unread alerts: {unreadCount}
+          {user?.name} · {t('alertsUnread')} ({unreadCount})
         </p>
       </div>
 
@@ -169,15 +171,15 @@ export default function WorkerDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display font-bold text-sm flex items-center gap-2">
               <Bell className="w-4 h-4 text-amber-500" />
-              Work Assignment Notifications ({unreadCount} unread)
+              {t('workAlerts')} ({unreadCount})
             </h2>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={() => markAllRead().catch(() => {})}
-                className="text-xs font-semibold text-[#2563EB] flex items-center gap-1 hover:underline"
+                className="text-xs font-semibold text-[var(--primary)] flex items-center gap-1 hover:underline"
               >
-                <CheckCheck className="w-3.5 h-3.5" /> Mark all read
+                <CheckCheck className="w-3.5 h-3.5" /> {t('markAllRead')}
               </button>
             )}
           </div>
@@ -211,7 +213,7 @@ export default function WorkerDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: 'Assigned Tasks', val: data.stats.total || 0, icon: Wrench, color: 'text-[#2563EB]' },
+          { label: 'Assigned Tasks', val: data.stats.total || 0, icon: Wrench, color: 'text-[var(--primary)]' },
           { label: 'Needs Acknowledge', val: data.stats.needsAcknowledge || 0, icon: Clock, color: 'text-amber-600' },
           { label: 'In Progress', val: data.stats.inProgress || 0, icon: Wrench, color: 'text-indigo-500' },
           { label: 'Pending Verification', val: data.stats.pendingVerification || 0, icon: Upload, color: 'text-violet-600' },
@@ -260,7 +262,7 @@ export default function WorkerDashboard() {
                   onClick={() => setTaskTab(tb.id)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
                     taskTab === tb.id
-                      ? 'bg-[#2563EB] text-white'
+                      ? 'bg-[#00715e] text-white'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -281,7 +283,7 @@ export default function WorkerDashboard() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 text-xs">
-                  <Link to={`/track/${t.complaintId}`} className="font-mono font-bold text-[#2563EB] hover:underline">
+                  <Link to={`/track/${t.complaintId}`} className="font-mono font-bold text-[var(--primary)] hover:underline">
                     {t.complaintId}
                   </Link>
                   <span
@@ -317,7 +319,7 @@ export default function WorkerDashboard() {
                   </div>
                 )}
                 <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
-                  <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <MapPin className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>{t.address} ({t.wardName}, {t.city})</span>
                 </div>
               </div>
@@ -336,7 +338,7 @@ export default function WorkerDashboard() {
                   <button
                     onClick={() => updateProgress(t, 'In Progress')}
                     disabled={busy}
-                    className="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold"
+                    className="px-4 py-2 rounded-xl bg-[#00715e] text-white text-xs font-semibold"
                   >
                     Start Work (In Progress)
                   </button>

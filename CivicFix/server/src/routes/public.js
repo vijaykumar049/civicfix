@@ -100,7 +100,7 @@ router.get('/summary', async (_req, res, next) => {
         activeComplaints: complaints.length - resolvedItems.length,
         avgResolutionHours: avgHours,
         citizenSatisfaction: avgRating,
-        citiesCovered: Object.keys(cityStatsMap).length || 5,
+        citiesCovered: Object.keys(cityStatsMap).length,
       },
       categories: COMPLAINT_CATEGORIES,
       categoryCounts,

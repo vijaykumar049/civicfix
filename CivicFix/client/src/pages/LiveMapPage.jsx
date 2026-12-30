@@ -4,12 +4,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { ReportStatus } from '../components/ComplaintTools';
 import ComplaintMap from '../components/ComplaintMap';
 import { Coordinates, getLiveFix } from '../components/LiveLocationGate';
 import labels from '../context/labels.json';
 
 const cities = { Vijayawada:[16.5062,80.648], Guntur:[16.3067,80.4365], Ongole:[15.5057,80.0499], Tirupati:[13.6288,79.4192], Visakhapatnam:[17.734,83.318] };
-const statuses = ['Submitted','Under Review','Assigned','In Progress','Resolved','Citizen Verified','Reopened'];
+const statuses = ['Submitted','Under Review','Approved','Assigned','In Progress','Pending Verification','Resolved','Citizen Verified','Reopened'];
 export default function LiveMapPage() {
   const { t } = useLanguage();
   const { revision } = useAuth();
@@ -59,7 +60,10 @@ export default function LiveMapPage() {
   const center = position ? [position.lat,position.lng] : cities[city] || (list.length ? [...list[0].location.coordinates].reverse() : [16.3,80.75]);
   const select = (label, options, value, onChange) => <select className="control" aria-label={t(label)} value={value} onChange={e => onChange(e.target.value)}>
     <option value="all">{t(label)}</option>{options.map(o=><option key={o} value={o}>{t(o)}</option>)}</select>;
-  return <div className="page">
+  function clearFilters() {
+    setParams({}); setPosition(null); setError(''); setCity('all'); setCategory('all'); setStatus('all'); setSearch(''); setQuery('');
+  }
+  return <div className="page live-map">
     <div className="row"><div><h1>{t('quickLiveMap')}</h1><p className="muted">{t('mapInfo')}</p></div>
       <button className="primary" disabled={busy} onClick={() => {started.current=true; locate();}}><LocateFixed size={17}/>{t(busy?'locating':'quickLocateGps')}</button>
     </div>
@@ -75,18 +79,19 @@ export default function LiveMapPage() {
       <div className="row">
         <div className="tabs"><button aria-pressed={clusters} onClick={()=>setClusters(v=>!v)}><Layers className="inline" size={16}/> {t('clusters')}</button>
           <button aria-pressed={heat} onClick={()=>setHeat(v=>!v)}><Flame className="inline" size={16}/> {t('heatmap')}</button>
-          {near && <button onClick={()=>{setParams({});setPosition(null);setError('');}}>{t('all')}</button>}</div>
-        {position ? <Coordinates position={position}/> : <span className="text-xs text-slate-500">Map center (GPS not captured): {center[0].toFixed(5)}, {center[1].toFixed(5)}</span>}
+          {(near || search || city !== 'all' || status !== 'all' || category !== 'all') && <button onClick={clearFilters}>{t('clearFilters')}</button>}</div>
+        {position ? <Coordinates position={position}/> : <span className="text-xs muted">{t('mapCenter')} · {center[0].toFixed(5)}, {center[1].toFixed(5)}</span>}
       </div>
       {error && <div role="alert" className="notice error">{t(error)}</div>}
       <ComplaintMap center={center} zoom={position?16:cities[city] || list.length===1 ? 14 : 7} selectedPosition={position} accuracyRadiusMeters={position?.accuracyMeters}
         complaints={list} showClusters={clusters} showHeatmap={heat} heightClass="h-[420px]"/>
       {loading ? <p className="muted">{t('pleaseWait')}</p> : !list.length && <p className="muted">{t('noPublic')}</p>}
     </section>
+    {!loading && list.length > 0 && <h2 aria-live="polite">{t('mapResults')} ({list.length})</h2>}
     <div className="grid md:grid-cols-2 gap-3">{list.map(c=>{
       const [lng,lat]=c.location.coordinates;
       return <Link to={'/track/'+c.complaintId} className="panel stack" key={c._id}>
-        <div className="row"><strong>{c.complaintId}</strong><span className="chip">{t(c.status)}</span></div>
+        <div className="row"><strong>{c.complaintId}</strong><ReportStatus report={c}/></div>
         <h3>{c.title}</h3><Coordinates position={{lat,lng}}/>
       </Link>;
     })}</div>

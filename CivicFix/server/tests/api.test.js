@@ -80,7 +80,7 @@ test('Logs in via separate role portals and blocks cross-role portal access', as
   adminToken = adm.body.token;
 });
 
-test('Google Maps browser config requires auth and exposes the configured key', async () => {
+test('Maps config requires auth and only exposes an explicitly configured browser key', async () => {
   const previousKey = process.env.GOOGLE_MAPS_API_KEY;
   const previousBrowserKey = process.env.GOOGLE_MAPS_BROWSER_API_KEY;
   try {
@@ -91,17 +91,18 @@ test('Google Maps browser config requires auth and exposes the configured key', 
 
     const res = await request(app).get('/api/public/maps-config').set('Authorization', 'Bearer ' + citizenToken);
     assert.equal(res.status, 200);
-    assert.equal(res.body.provider, 'google');
-    assert.equal(res.body.apiKey, 'test-google-maps-key');
+    assert.equal(res.body.provider, 'openstreetmap');
+    assert.equal(res.body.apiKey, '');
 
     process.env.GOOGLE_MAPS_BROWSER_API_KEY = 'browser-restricted-key';
     const browserKeyRes = await request(app).get('/api/public/maps-config').set('Authorization', 'Bearer ' + citizenToken);
+    assert.equal(browserKeyRes.body.provider, 'google');
     assert.equal(browserKeyRes.body.apiKey, 'browser-restricted-key');
 
     delete process.env.GOOGLE_MAPS_API_KEY;
     delete process.env.GOOGLE_MAPS_BROWSER_API_KEY;
     const missingRes = await request(app).get('/api/public/maps-config').set('Authorization', 'Bearer ' + citizenToken);
-    assert.equal(missingRes.body.provider, 'none');
+    assert.equal(missingRes.body.provider, 'openstreetmap');
     assert.equal(missingRes.body.apiKey, '');
   } finally {
     if (previousKey === undefined) delete process.env.GOOGLE_MAPS_API_KEY;

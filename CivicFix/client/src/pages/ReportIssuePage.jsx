@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
-import { ArrowRight, CheckCircle2, ClipboardList, Info, MapPin, Mic, ShieldCheck } from 'lucide-react';
+import TrackingReceipt from '../components/TrackingReceipt';
+import { ArrowRight, CheckCircle2, ClipboardList, Info, MapPin, Mic, ShieldCheck, Camera, Check } from 'lucide-react';
 import api from '../services/api';
 import { getServerClockOffset, shiftGpsTimestamp } from '../services/gpsClock';
 import { useLanguage } from '../context/LanguageContext';
@@ -136,15 +136,6 @@ export default function ReportIssuePage() {
     rec.onend = () => setRecording(false);
     try { rec.start(); setRecording(true); } catch { addToast(t('voiceUnavailable'), 'error'); }
   }
-  function insertPlaceIntoDescription() {
-    const placeLine = formatPlaceDescription({ geo, address, position, isPrivate: privacy });
-    if (!placeLine) return;
-    setDescription((prev) => {
-      const base = prev.trim();
-      if (base.includes(placeLine)) return prev;
-      return (base ? `${base}\n\n${placeLine}` : placeLine).slice(0, 3000);
-    });
-  }
   function replacePhoto(next) {
     uploadGen.current++;
     uploadPromiseRef.current = null;
@@ -184,7 +175,7 @@ export default function ReportIssuePage() {
     }
   }
   useEffect(() => {
-    if (!photo || !category || saved || uploadPromiseRef.current || busy || report) return;
+    if (!photo || !category || !consent || saved || uploadPromiseRef.current || busy || report) return;
     const p = uploadPhotoNow(photo, category, privacy, description)
       .catch((err) => {
         const code = err.response?.data?.code;
@@ -201,10 +192,10 @@ export default function ReportIssuePage() {
       });
     uploadPromiseRef.current = p;
     void p.catch(() => {});
-  }, [photo, category, saved, busy, report, privacy]);
+  }, [photo, category, saved, busy, report, privacy, consent]);
   async function submit(e) {
     e.preventDefault();
-    if (!ready || busy) return;
+    if (!ready || busy || recording) return;
     setError('');
     setProgress('checking');
     let image = saved;
@@ -298,8 +289,7 @@ export default function ReportIssuePage() {
     return <div className="page" style={{maxWidth:720}}><section className="panel stack text-center items-center">
       <span className="badge-icon"><CheckCircle2 size={38}/></span>
       <h1>{t(manual ? 'pendingReview' : 'submitted')}</h1><p>{t(manual ? 'pendingInfo' : 'readyInfo')}</p>
-      <strong className="text-xl">{report.complaintId}</strong>
-      <QRCodeSVG value={window.location.origin + '/track/' + report.complaintId} size={112} marginSize={2}/>
+      <TrackingReceipt code={report.complaintId}/>
       <Coordinates position={report.submissionMetadata?.submitLocation}/>
       {(report.submissionMetadata?.capturedPlace?.summary || report.address) && (
         <p className="muted text-sm">{report.submissionMetadata?.capturedPlace?.summary || report.address}</p>
@@ -309,22 +299,42 @@ export default function ReportIssuePage() {
     </section></div>;
   }
   const capturedSummary = formatPlaceDescription({ geo, address, position, isPrivate: privacy });
-  return <form className="page" onSubmit={submit}>
+  const checklist = [
+    ['details', ClipboardList, !!(category && title.trim() && description.trim())],
+    ['liveGps', MapPin, live.isGranted],
+    ['photo', Camera, !!photo],
+    ['confirmShort', ShieldCheck, consent],
+  ];
+  const next = checklist.find(([, , done]) => !done)?.[0];
+  function jumpTo(key) {
+    const section = document.getElementById('report-' + key);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  return <form className="page report-form" onSubmit={submit}>
     <div><h1>{t('quickReport')}</h1><p className="muted mt-1">{t('reportPrompt')}</p></div>
+    <div className="checklist" role="group" aria-label={t('checklist')}>
+      {checklist.map(([key,Icon,done]) => <button type="button" key={key} className={done ? 'checked' : ''}
+        aria-current={key === next ? 'step' : undefined} onClick={() => jumpTo(key)}>
+        <span>{done ? <Check size={17}/> : <Icon size={18}/>}</span>
+        {t(key)}{done && <span className="sr-only">{t('doneStep')}</span>}
+      </button>)}
+    </div>
     <div className="grid-two">
-      <section className="stack panel">
+      <section id="report-details" tabIndex={-1} className="stack panel">
         <h2 className="flex gap-2 items-center"><ClipboardList size={20}/>{t('details')}</h2>
         <label className="field">{t('category')}<select required disabled={busy} value={category} onChange={e => { setCategory(e.target.value); if (saved || uploadStatus !== 'idle') replacePhoto([]); }}>
           <option value="">{t('choose')}</option>{categories.map(c => <option value={c} key={c}>{t(c)}</option>)}
         </select></label>
-        <label className="field">{t('title')}<input name="title" required disabled={busy} maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/></label>
-        <label className="field">{t('description')}<textarea name="description" required disabled={busy} rows={4} placeholder={t('descriptionHint')} maxLength={3000} value={description} onChange={e=>setDescription(e.target.value)}/></label>
+        <label className="field">{t('title')}<input name="title" placeholder={t('titleHint')} required disabled={busy} maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+        <label className="field"><span className="row">{t('description')}<small aria-hidden="true">{description.length} / 3000</small></span><textarea name="description" required disabled={busy} rows={4} placeholder={t('descriptionHint')} maxLength={3000} value={description} onChange={e=>setDescription(e.target.value)}/></label>
         <div className="row">
           <button type="button" className="link self-start" disabled={busy} onClick={dictate}><Mic size={17}/>{t(recording?'stop':'voice')}</button>
-          {capturedSummary && <button type="button" className="link" disabled={busy} onClick={insertPlaceIntoDescription}><MapPin size={16}/>{t('insertPlaceDesc')}</button>}
         </div>
         <hr style={{borderColor:'var(--border)'}}/>
-        <LiveLocationGate {...live} onRequestLocation={live.requestLocation} disabled={busy} maxAccuracy={config.maxGpsAccuracyMeters}/>
+        <div id="report-liveGps" tabIndex={-1}>
+          <LiveLocationGate {...live} onRequestLocation={live.requestLocation} disabled={busy} maxAccuracy={config.maxGpsAccuracyMeters}/>
+        </div>
         {position && <ComplaintMap center={[position.lat, position.lng]} zoom={16} heightClass="h-[225px]" selectedPosition={position} accuracyRadiusMeters={position.accuracyMeters}/>}
         {position && geo && (
           <div className="notice flex-col items-start gap-1">
@@ -348,7 +358,7 @@ export default function ReportIssuePage() {
         <label className="field">{t('landmark')}<input value={address} disabled={busy} maxLength={480} onChange={e => { addressEdited.current = Boolean(e.target.value.trim()); setAddress(e.target.value); }} placeholder={geo?.address || t('optional')}/></label>
         {nearby.length > 0 && <div className="stack"><strong>{t('similar')}</strong>{nearby.map(d=><Link key={d.complaintCode} className="link" to={'/track/' + d.complaintCode}>{d.title} · {d.complaintCode}</Link>)}</div>}
       </section>
-      <section className="stack panel">
+      <section className="stack panel" id="report-photo" tabIndex={-1}>
         <LiveCameraCapture
           photos={photos}
           onChange={replacePhoto}
@@ -359,12 +369,16 @@ export default function ReportIssuePage() {
           uploadStatus={uploadStatus}
         />
         <hr style={{borderColor:'var(--border)'}}/>
+        <h2 id="report-confirmShort" tabIndex={-1} className="flex gap-2 items-center"><ShieldCheck size={20}/>{t('reviewPrivacy')}</h2>
         <label className="check"><input type="checkbox" checked={includePlaceInReport} disabled={busy} onChange={e=>setIncludePlaceInReport(e.target.checked)}/>
           <span>{t('describeLocationInReport')}{privacy && <span className="block muted text-xs mt-0.5">{t('placeSummaryHintPrivate')}</span>}</span></label>
         <label className="check"><input type="checkbox" checked={privacy} disabled={busy || !!saved || uploadStatus === 'uploading'} onChange={e=>setPrivacy(e.target.checked)}/>{t('privacy')}</label>
+        {includePlaceInReport && capturedSummary && <small className="location-preview">{capturedSummary}</small>}
         <label className="check"><input type="checkbox" required disabled={busy} checked={consent} onChange={e=>setConsent(e.target.checked)}/>{t('consent')}</label>
         <div className="notice"><Info size={19}/>{t('limitations')}</div>
         {error && <p className="notice error" role="alert">{t(error)}</p>}
+        {next && <button type="button" className="link next-task" onClick={() => jumpTo(next)}>
+          {t('nextTask')} · {t(next)}<ArrowRight size={16}/></button>}
         <button type="submit" className="primary" disabled={!ready || busy || recording} aria-live="polite"><ShieldCheck size={19}/>{t(progress || 'submit')}</button>
       </section>
     </div>
