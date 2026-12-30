@@ -14,6 +14,7 @@ import { COMPLAINT_CATEGORIES } from '../models/Complaint.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { accountEmail, accountPassword } from '../config/bootstrap.js';
 import { getSocketIO, notifyUser, broadcastComplaintEvent, notifyLinkedSupporters } from '../services/notificationService.js';
+import { emailConfigured } from '../services/emailService.js';
 import { recordAudit } from '../services/auditService.js';
 import { updateUserReputation } from '../services/fakeDetectionService.js';
 import { runEscalationSweep } from '../services/escalationService.js';
@@ -87,6 +88,10 @@ router.get('/overview', async (req, res, next) => {
 
     res.json({
       isDemoLabelled: false,
+      accountServices: {
+        google: Boolean(process.env.GOOGLE_CLIENT_ID?.trim()),
+        email: emailConfigured(),
+      },
       kpis: {
         totalCitizens: users.filter((u) => u.role === 'citizen').length,
         totalOfficers: users.filter((u) => u.role === 'officer').length,

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, CircleX, ClipboardList, Clock3, LocateFixed, MapPin, Pin, Plus, SearchX } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import AreaUpdates from '../components/AreaUpdates';
 import { ComplaintLink, ReportFilters, filterReports, useMyComplaints, usePins } from '../components/ComplaintTools';
 
 const icons = { all: ClipboardList, active: Clock3, resolved: CircleCheck, rejected: CircleX, pinned: Pin };
@@ -33,6 +34,7 @@ export default function CitizenDashboard() {
         <Link className="secondary" to="/map?nearby=1"><LocateFixed size={18}/>{t('quickLocateGps')}</Link>
       </div>
     </section>
+    <AreaUpdates key={user.id}/>
     {state === 'loading' ? <div className="skeleton h-48" role="status" aria-label={t('pleaseWait')}/> :
      state === 'error' ? <div className="notice error row">{t('unavailable')}<button onClick={retry} className="secondary">{t('retry')}</button></div> :
       <>

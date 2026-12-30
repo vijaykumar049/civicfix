@@ -80,6 +80,54 @@ test('Logs in via separate role portals and blocks cross-role portal access', as
   adminToken = adm.body.token;
 });
 
+test('Area updates contain published reports only, with correct counts, timestamps and no private fields', async () => {
+  const get = (path, query) => request(app).get('/api/complaints/' + path)
+    .set('Authorization', 'Bearer ' + citizenToken).query(query || {});
+  await request(app).get('/api/complaints/areas').expect(401);
+  await request(app).get('/api/complaints/area-updates?city=Vijayawada').expect(401);
+  const directory = await get('areas').expect(200);
+  const city = 'Vijayawada';
+  const wards = directory.body.areas.find(area => area.city === city).wards;
+  assert.ok(wards.length > 1);
+  await get('area-updates', { ward:wards[0] }).expect(400);
+  await get('area-updates', { city, since:'not-a-date' }).expect(400);
+  const { body: first } = await get('area-updates', { city, since:'2001-01-01T00:00:00.000Z' }).expect(200);
+  const visible = await get('public', { city }).expect(200);
+  assert.ok(first.total > 0);
+  assert.equal(first.total, visible.body.total);
+  assert.equal(first.changed, first.total);
+  assert.equal(first.active + first.resolved, first.total);
+  assert.ok(first.recent.length > 0 && first.recent.length <= 5);
+  for (const entry of first.recent) {
+    const fields = ['title', 'status', 'wardName', 'complaintId', 'category', 'updatedAt', 'isDemoData'];
+    assert.ok(Object.keys(entry).every(field => fields.includes(field)));
+    assert.ok(visible.body.complaints.some(c => c.complaintId === entry.complaintId));
+  }
+  const ward = first.recent[0].wardName;
+  assert.ok(wards.includes(ward));
+  const subset = await get('area-updates', { city, ward, since:first.asOf }).expect(200);
+  assert.equal(subset.body.changed, 0);
+  assert.ok(subset.body.recent.every(item => item.wardName === ward));
+  const empty = await get('area-updates', { city, ward:'No active ward' }).expect(200);
+  assert.equal(empty.body.total, 0);
+  assert.deepEqual(empty.body.recent, []);
+});
+
+test('Nearby results respect the selected radius and filters before pagination', async () => {
+  const nearby = query => request(app).get('/api/complaints/nearby')
+    .set('Authorization', 'Bearer ' + citizenToken).query(query);
+  await nearby({ lat:99, lng:80, radiusMeters:500 }).expect(400);
+  await nearby({ lat:16, lng:80, radiusMeters:0 }).expect(400);
+  const location = { lat:16.4987, lng:80.6562, radiusMeters:500 };
+  const { body } = await nearby(location).expect(200);
+  assert.ok(body.complaints.length);
+  const match = body.complaints[0];
+  const single = await nearby({ ...location, status:match.status, category:match.category, search:match.complaintId }).expect(200);
+  assert.deepEqual(single.body.complaints.map(item => item.complaintId), [match.complaintId]);
+  const empty = await nearby({ ...location, search:'absent test phrase' }).expect(200);
+  assert.deepEqual(empty.body.complaints, []);
+});
+
 test('Maps config requires auth and only exposes an explicitly configured browser key', async () => {
   const previousKey = process.env.GOOGLE_MAPS_API_KEY;
   const previousBrowserKey = process.env.GOOGLE_MAPS_BROWSER_API_KEY;
@@ -453,6 +501,8 @@ test('Admin overview & CSV export work for admin role', async () => {
     .set('Authorization', `Bearer ${adminToken}`);
   assert.equal(adminRes.status, 200);
   assert.ok(adminRes.body.kpis.totalComplaints >= 12);
+  assert.deepEqual(Object.keys(adminRes.body.accountServices).sort(), ['email','google']);
+  assert.ok(Object.values(adminRes.body.accountServices).every(value => typeof value === 'boolean'));
 
   const csvRes = await request(app)
     .get('/api/admin/export/csv')

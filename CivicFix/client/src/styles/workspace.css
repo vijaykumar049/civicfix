@@ -226,8 +226,6 @@ html:not([lang=en]) .app-content {line-height:1.65}
 .community .panel h2 a:hover {color:var(--primary)}
 .community .vote-actions {border-top:1px solid var(--border);padding-top:14px;gap:10px}
 .vote-actions .secondary {font-size:13px;min-height:40px;padding:9px 13px}
-.live-map a.panel {padding:20px;gap:10px}
-.live-map a.panel:hover {border-color:var(--primary);transform:translateY(-2px)}
 .live-map .tabs {padding:4px;border-radius:12px;background:var(--wash)}
 .live-map .tabs button[aria-pressed=true] {color:#fff;background:#006856}
 .live-map .tabs button svg {margin-right:4px}
@@ -286,4 +284,92 @@ html:not([lang=en]) .workspace-title :is(h1,.uppercase) {letter-spacing:0}
 @media(max-width:390px) {
   .nav-tools .find-trigger {display:none}
   .menu-list .menu-find {display:flex}
+}
+
+/* Updates for a saved area */
+.area-updates {padding:18px 22px}
+.area-bar {display:flex;align-items:center;gap:15px}
+.area-bar h2 {font-size:16px;letter-spacing:-.02em}
+.area-bar p {font-size:13px;margin:3px 0 0}
+.area-bar .secondary {font-size:13px;min-height:41px;padding:9px 14px}
+.area-bar .icon-btn {flex-shrink:0}
+.area-toggle {font-size:13px;gap:7px}
+.area-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+.area-count {display:grid;place-items:center;background:#006856;color:white;font-size:12px;min-width:24px;height:24px;border-radius:19px}
+.area-picker,.area-details {border-top:1px solid var(--border);padding-top:17px;margin-top:16px}
+.area-picker {display:grid;grid-template-columns:1fr 1.2fr auto;align-items:end;gap:14px}
+.area-picker .row {grid-column:1/-1;font-size:13px}
+.area-picker small {margin-right:auto}
+.area-picker select {height:46px}
+.area-details {font-size:13px}
+.area-details>.row {margin-bottom:16px}
+.area-details .area-report {display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--border);padding:14px 0}
+.area-report h3 {font-size:14px;margin-top:3px}
+.area-report:hover h3 {color:var(--primary)}
+.area-report .chip {flex-shrink:0}
+.area-details>button {margin-top:13px}
+
+/* Nearby search and linked map results */
+.map-filters {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.map-selectors {display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:12px}
+.map-selectors select {height:45px;padding:0 12px;font-size:13px}
+.nearby-range {display:grid;gap:8px;background:var(--wash);border:1px solid var(--border);padding:15px 18px;border-radius:14px}
+.nearby-range strong {color:var(--deep)}
+.nearby-range [role=group] {display:flex;gap:7px;flex-wrap:wrap}
+.nearby-range button {background:var(--paper);border-radius:10px;font-weight:700;border:1px solid var(--border);padding:9px 13px;font-variant-numeric:tabular-nums;font-size:13px}
+.nearby-range button:hover {border-color:var(--primary)}
+.nearby-range button[aria-pressed=true] {background:#006856;color:white;border-color:#006856}
+.map-canvas {isolation:isolate;min-width:0}
+.map-height {height:clamp(300px,49vh,520px)}
+.focus-card,.focus-card a {display:flex;align-items:center;gap:12px}
+.focus-card {padding:8px 12px 8px 17px;background:var(--mint);border-radius:12px;color:var(--primary);margin-bottom:10px;font-weight:750;justify-content:space-between}
+.focus-card a:hover {text-decoration:underline}
+.focus-card button {flex-shrink:0}
+.map-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.map-results .panel {padding:20px;display:flex;flex-direction:column;gap:9px}
+.map-results h3 a:hover {color:var(--primary)}
+.map-results .row:first-child strong {font-size:12px;color:var(--muted)}
+.map-results .row:last-child {margin-top:auto;padding-top:12px;font-size:13px;gap:8px}
+.distance {display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--deep);margin-right:auto}
+@media(max-width:760px) {
+  .area-bar {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px}
+  .area-bar .secondary,.area-bar .area-toggle {grid-column:1/-1;grid-row:2}
+  .area-bar .icon-btn {grid-row:1;grid-column:3}
+  .area-bar p {font-size:12px}
+  .area-bar .badge-icon {padding:9px}
+  .area-bar h2 {font-size:15px}
+  .area-picker,.map-results {grid-template-columns:minmax(0,1fr)}
+  .area-details .area-report {align-items:flex-start;flex-direction:column}
+  .area-picker select {padding-block:0}
+  .map-selectors {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .map-selectors select:only-child,.map-selectors select:first-child:nth-last-child(3) {grid-column:1/-1}
+  .live-map .map-filters {grid-template-columns:minmax(0,1fr)}
+  .live-map .map-filters .search-box {padding-inline:9px}
+  .live-map .map-filters .secondary {padding:8px 10px}
+  .nearby-range {padding:13px}
+  .nearby-range [role=group] {width:100%;gap:5px;justify-content:space-between}
+  .nearby-range button {flex:auto;font-size:11px;padding:10px 5px;min-width:42px}
+  .map-results .panel {padding:17px}
+}
+@media(max-width:332px) {
+  .nearby-range button {min-width:57px}
+}
+
+/* Keep chart labels and case actions usable on narrow devices. */
+.staff-workspace .recharts-responsive-container {min-width:0;contain:paint}
+.staff-workspace .recharts-tooltip-wrapper {max-width:min(290px,90%);white-space:normal}
+.staff-workspace .recharts-default-tooltip {white-space:normal!important;overflow-wrap:anywhere}
+.staff-workspace .fixed.inset-0 {z-index:810;overflow-y:auto;align-items:safe center}
+.staff-workspace table {overflow-wrap:normal}
+@media(max-width:900px) {
+  .officer-cases,.officer-cases tbody {display:block;width:100%}
+  .officer-cases thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .officer-cases tbody tr {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:20px 0}
+  .officer-cases tbody td {padding:0;max-width:none;min-width:0;overflow-wrap:anywhere}
+  .officer-cases td[data-label] {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .officer-cases td[data-label]::before {content:attr(data-label);font-weight:650;color:var(--muted);margin-right:auto}
+  .officer-cases td:nth-child(2) .truncate {white-space:normal;overflow:visible}
+  .officer-cases td:nth-child(2)>div:first-child {flex-wrap:wrap;font-size:14px}
+  .officer-cases td:last-child {padding-top:4px}
+  .officer-cases td:last-child button {min-height:38px;min-width:37px;justify-content:center}
 }

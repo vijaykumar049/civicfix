@@ -22,7 +22,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recha
 import api, { extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import ImageVerificationCard from '../components/ImageVerificationCard';
+import ImageVerificationCard, { imageCheck } from '../components/ImageVerificationCard';
 import AccountabilityDashboardView from '../components/AccountabilityDashboardView';
 
 export default function AdminDashboard() {
@@ -690,8 +690,8 @@ export default function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {(data?.allComplaints || []).map((c) => {
-                    const status = c.imageVerification?.verificationStatus || 'Authentic';
-                    const pct = Math.round((c.imageVerification?.authenticityScore ?? 0.88) * 100);
+                    const result = imageCheck(c.imageVerification);
+                    const status = result?.status;
                     return (
                       <tr key={c._id}>
                         <td className="py-2.5 pr-3 font-mono font-bold text-[var(--primary)]">
@@ -703,14 +703,14 @@ export default function AdminDashboard() {
                         <td className="py-2.5 pr-3">
                           <span
                             className={`px-2 py-0.5 rounded-full font-semibold ${
-                              status === 'Authentic'
+                              !result ? 'bg-slate-100 text-slate-600' : status === 'Authentic'
                                 ? 'bg-emerald-100 text-emerald-700'
                                 : status === 'Needs Review'
                                 ? 'bg-amber-100 text-amber-800'
                                 : 'bg-rose-100 text-rose-700'
                             }`}
                           >
-                            {status} ({pct}%)
+                            {result ? status + ' (' + result.score + '%)' : t('noCheck')}
                           </span>
                         </td>
                         <td className="py-2.5 pr-3">{c.imageVerification?.officerReviewStatus || 'Pending'}</td>
@@ -824,6 +824,19 @@ export default function AdminDashboard() {
 
 
       {/* Tab 5: System Settings */}
+      {tab === 'settings' && data?.accountServices && <section className="civic-card p-6 space-y-4">
+        <div className="row"><h2 className="section-title">{t('serviceSettings')}</h2>
+          <button className="link" onClick={() => loadData()}><RefreshCw size={16}/>{t('refresh')}</button>
+        </div>
+        {['google','email'].map(service => <div className="row" key={service}>
+          <strong>{t(service === 'google' ? 'googleSignIn' : 'mailPurpose')}</strong>
+          <span className={'chip ' + (data.accountServices[service] ? 'done' : 'pending')}>
+            {t(data.accountServices[service] ? 'configured' : 'notConfigured')}
+          </span>
+        </div>)}
+        {!data.accountServices.email && <p className="notice warning">{t('mailNeeded')}</p>}
+        <p className="muted text-xs">{t('serviceCheckNote')}</p>
+      </section>}
       {tab === 'settings' && (
         <div className="civic-card p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

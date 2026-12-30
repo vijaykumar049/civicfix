@@ -32,6 +32,7 @@ export default function ComplaintMap({
   selectable = false,
   selectedPosition = null,
   accuracyRadiusMeters = null,
+  searchRadiusMeters = null,
   onSelectLocation = null,
 }) {
   const { t } = useLanguage();
@@ -144,7 +145,7 @@ export default function ComplaintMap({
 
   if (mapsError || manualFallback) return <FallbackComplaintMap complaints={complaints} center={center} zoom={zoom}
     heightClass={heightClass} showHeatmap={showHeatmap} showClusters={showClusters} selectable={selectable}
-    selectedPosition={selectedPosition} accuracyRadiusMeters={accuracyRadiusMeters} onSelectLocation={onSelectLocation}
+    selectedPosition={selectedPosition} searchRadiusMeters={searchRadiusMeters} accuracyRadiusMeters={accuracyRadiusMeters} onSelectLocation={onSelectLocation}
     onOpenTimeline={openTimeline} onUseGoogle={manualFallback && !mapsError ? () => setManualFallback(false) : null} t={t} />;
 
   return (
@@ -173,6 +174,7 @@ export default function ComplaintMap({
               maps={maps}
               selectedPosition={selectedPosition}
               accuracyRadiusMeters={accuracyRadiusMeters}
+              searchRadiusMeters={searchRadiusMeters}
             />
           )}
         </>

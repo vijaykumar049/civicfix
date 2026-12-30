@@ -286,7 +286,6 @@ titleHint|e.g. Streetlight out near the bus stop|जैसे, बस स्ट�
 doneStep|Complete|पूरा हुआ|పూర్తయింది
 rating|Rate the repair|मरम्मत का मूल्यांकन करें|పని నాణ్యతకు రేటింగ్ ఇవ్వండి
 demoRecord|Demo|डेमो|డెమో
-mapCenter|Map centre|नक्शे का केंद्र|మ్యాప్ మధ్య బిందువు
 tilesError|Some map tiles could not load. Check your connection.|नक्शे के कुछ हिस्से लोड नहीं हुए। अपना इंटरनेट जाँचें।|మ్యాప్‌లోని కొన్ని భాగాలు లోడ్ కాలేదు. ఇంటర్నెట్ కనెక్షన్ చూడండి.
 mapResults|Issues on map|नक्शे पर समस्याएँ|మ్యాప్‌లో సమస్యలు
 officerTitle|Municipal officer dashboard|नगर अधिकारी डैशबोर्ड|పురపాలక అధికారి డ్యాష్‌బోర్డ్
@@ -313,6 +312,38 @@ photoUnavailable|Photo unavailable|फ़ोटो उपलब्ध नही�
 loadingPhoto|Loading photo…|फ़ोटो लोड हो रही है…|ఫోటో లోడ్ అవుతోంది…
 beforeRepair|Before|पहले|ముందు
 afterRepair|After|बाद में|తర్వాత
+areaUpdates|Neighbourhood updates|आस-पड़ोस की खबरें|మా ప్రాంతం అప్‌డేట్లు
+areaHint|Choose a city or ward to see new reports and repairs here.|नई शिकायतें और मरम्मत देखने के लिए शहर या वार्ड चुनें।|ఈ పేజీలో కొత్త ఫిర్యాదులు, మరమ్మతులు చూడటానికి నగరం లేదా వార్డు ఎంచుకోండి.
+chooseArea|Choose area|क्षेत्र चुनें|ప్రాంతం ఎంచుకోండి
+changeArea|Change area|क्षेत्र बदलें|ప్రాంతం మార్చండి
+saveArea|Follow this area|यह क्षेत्र सेव करें|ఈ ప్రాంతాన్ని అనుసరించండి
+forgetArea|Stop following|हटाएँ|అనుసరించడం ఆపండి
+areaDevice|Saved for your account on this device. No GPS needed.|इस डिवाइस पर आपके खाते के लिए सेव होगा। GPS की ज़रूरत नहीं है।|ఈ పరికరంలో మీ ఖాతా కోసం సేవ్ అవుతుంది. GPS అవసరం లేదు.
+allWards|All wards|सभी वार्ड|అన్ని వార్డులు
+noAreas|No areas are available yet.|अभी कोई क्षेत्र उपलब्ध नहीं है।|ప్రస్తుతం ప్రాంతాలు అందుబాటులో లేవు.
+changesSince|Updated since last review|पिछली बार के बाद बदलाव|చివరిసారి చూసిన తర్వాత మార్పులు
+markSeen|Mark updates as seen|देखा हुआ चिह्नित करें|చూసినట్లు గుర్తించండి
+recentChanges|Latest updates|ताज़ा अपडेट|తాజా అప్‌డేట్లు
+areaCount|Published issues|प्रकाशित शिकायतें|ప్రచురించిన ఫిర్యాదులు
+storageError|This browser couldn't save your selection.|ब्राउज़र आपकी पसंद सेव नहीं कर सका।|బ్రౌజర్ మీ ఎంపికను సేవ్ చేయలేకపోయింది.
+nearRange|Search radius|खोज का दायरा|వెతికే పరిధి
+nearestIssues|Nearest issues|सबसे नज़दीकी समस्याएँ|దగ్గర్లోని సమస్యలు
+approxDistance|Approximate distance|अनुमानित दूरी|సుమారు దూరం
+rangeHint|Up to 40 nearby reports, nearest first. Distances are approximate.|पास की अधिकतम 40 शिकायतें, नज़दीकी पहले। दूरी अनुमानित है।|దగ్గర్లోని 40 ఫిర్యాదుల వరకు దూరం ప్రకారం చూపిస్తాం. దూరం సుమారుగా ఉంటుంది.
+locateTip|Use your location to see nearby reports by distance.|आसपास की शिकायतें दूरी के आधार पर देखने के लिए स्थान साझा करें।|దూరం ప్రకారం దగ్గర్లోని ఫిర్యాదులు చూడటానికి లొకేషన్ అనుమతించండి.
+mapFocus|Show on map|नक्शे पर दिखाएँ|మ్యాప్‌లో చూపండి
+shareTracking|Share tracking link|स्थिति का लिंक साझा करें|ట్రాకింగ్ లింక్ పంచుకోండి
+linkCopied|Tracking link copied|लिंक कॉपी हो गया|ట్రాకింగ్ లింక్ కాపీ అయింది
+approxLocation|Approximate area|अनुमानित स्थान|సుమారు ప్రదేశం
+serviceSettings|Sign-in and email services|साइन इन और ईमेल सेवाएँ|సైన్ ఇన్, ఇమెయిల్ సేవలు
+mailPurpose|Welcome emails and password recovery|स्वागत ईमेल और पासवर्ड रिकवरी|స్వాగత ఇమెయిల్, పాస్‌వర్డ్ రికవరీ
+configured|Configured|सेट है|సెటప్ అయింది
+notConfigured|Setup needed|सेटअप चाहिए|సెటప్ అవసరం
+mailNeeded|Set a Resend API key and verified sender or SMTP credentials on the API server. Keep secrets out of this page.|API सर्वर पर Resend API कुंजी और सत्यापित प्रेषक या SMTP विवरण सेट करें। इस पेज पर गोपनीय विवरण न डालें।|API సర్వర్‌లో Resend API కీ, ధృవీకరించిన పంపినవారి చిరునామా లేదా SMTP వివరాలు పెట్టండి. ఈ పేజీలో రహస్య వివరాలు నమోదు చేయవద్దు.
+serviceCheckNote|These indicators check server settings only. Email delivery depends on the provider.|ये संकेत सिर्फ़ सर्वर की सेटिंग बताते हैं। डिलीवरी ईमेल सेवा पर निर्भर है।|ఇవి సర్వర్ సెట్టింగ్‌లను మాత్రమే చూపిస్తాయి. మెయిల్ డెలివరీ సేవా సంస్థపై ఆధారపడి ఉంటుంది.
+noCheck|Not assessed|जाँच नहीं हुई|తనిఖీ కాలేదు
+photoCheck|Photo check|फ़ोटो की जाँच|ఫోటో తనిఖీ
+caseStatus|Status|स्थिति|స్థితి
 `;
 export const strings = {};
 for (const line of source.trim().split('\n')) {

@@ -8,7 +8,7 @@ const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright" ta
 const valid = (lat, lng) => Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lng) && Math.abs(lng) <= 180;
 
 export default function FallbackComplaintMap({ complaints, center, zoom, heightClass, showHeatmap, showClusters,
-  selectable, selectedPosition, accuracyRadiusMeters, onSelectLocation, onOpenTimeline, onUseGoogle, t }) {
+  selectable, selectedPosition, accuracyRadiusMeters, searchRadiusMeters, onSelectLocation, onOpenTimeline, onUseGoogle, t }) {
   const root = useRef(null);
   const handlers = useRef({ selectable, onSelectLocation, onOpenTimeline });
   handlers.current = { selectable, onSelectLocation, onOpenTimeline };
@@ -73,12 +73,16 @@ export default function FallbackComplaintMap({ complaints, center, zoom, heightC
     }
     const slat = Number(selectedPosition?.lat), slng = Number(selectedPosition?.lng);
     if (selectedPosition && valid(slat,slng)) {
+      if (searchRadiusMeters > 0) {
+        L.circle([slat,slng], { radius:searchRadiusMeters, interactive:false, color:'#00715e', weight:2,
+          dashArray:'6 6', fillOpacity:0.055 }).addTo(layer).bringToBack();
+      }
       const radius = Number(accuracyRadiusMeters);
       if (Number.isFinite(radius) && radius > 0) L.circle([slat,slng], { radius: Math.min(radius,500), color:'#00715e', fillOpacity:0.14 }).addTo(layer);
       L.circleMarker([slat,slng], { radius: 10, color:'#fff', weight:3, fillColor:'#00715e', fillOpacity:1 }).addTo(layer);
     }
     return () => { layer.remove(); };
-  }, [map, complaints, selectable, selectedPosition, accuracyRadiusMeters, showHeatmap, showClusters, level, t]);
+  }, [map, complaints, selectable, selectedPosition, accuracyRadiusMeters, searchRadiusMeters, showHeatmap, showClusters, level, t]);
 
   return <div className={'relative isolate w-full overflow-hidden rounded-2xl border border-slate-200 ' + heightClass}>
     <div ref={root} className="w-full h-full isolate" />

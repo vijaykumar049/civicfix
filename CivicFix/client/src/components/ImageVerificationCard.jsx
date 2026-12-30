@@ -1,12 +1,21 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { ShieldCheck, ShieldAlert, AlertTriangle, CheckCircle2, ScanSearch } from 'lucide-react';
 
-export default function ImageVerificationCard({ verification }) {
-  if (!verification) return null;
+// Older records can have schema defaults without a completed image check.
+export function imageCheck(verification) {
+  if (!verification?.verificationStatus || !Number.isFinite(verification.authenticityScore) ||
+      !(verification.explanation || verification.signals?.length)) return null;
+  return { status:verification.verificationStatus, score:Math.round(verification.authenticityScore * 100) };
+}
 
-  const scorePct = Math.round((verification.authenticityScore ?? 0.85) * 100);
-  const status = verification.verificationStatus || 'Authentic';
-  const likelihood = verification.aiGeneratedLikelihood || 'Low';
+export default function ImageVerificationCard({ verification }) {
+  const { t } = useLanguage();
+  if (!verification) return null;
+  const result = imageCheck(verification);
+  if (!result) return <p className="muted">{t('noCheck')}</p>;
+  const { score:scorePct, status } = result;
+  const likelihood = verification.aiGeneratedLikelihood || '—';
 
   const badgeStyle =
     status === 'Authentic'
@@ -22,8 +31,8 @@ export default function ImageVerificationCard({ verification }) {
     <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-slate-800/60 space-y-2.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-          <ScanSearch className="w-4 h-4 text-[#2563EB]" />
-          AI Fake-Image &amp; Authenticity Verification
+          <ScanSearch className="w-4 h-4 text-[var(--primary)]" />
+          {t('photoCheck')}
         </div>
         <span className={`px-2.5 py-0.5 rounded-full font-semibold flex items-center gap-1 ${badgeStyle}`}>
           <Icon className="w-3.5 h-3.5" />
@@ -54,7 +63,7 @@ export default function ImageVerificationCard({ verification }) {
         <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
           {verification.signals.map((sig, idx) => (
             <li key={idx} className="flex items-start gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)] shrink-0 mt-0.5" />
               <span>{sig}</span>
             </li>
           ))}

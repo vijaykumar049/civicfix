@@ -1,4 +1,5 @@
 import express from 'express';
+import areaRoutes from './areas.js';
 import { resolveEvidence, startCapture, validateUpload } from '../services/liveEvidence.js';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
@@ -30,6 +31,7 @@ import { SUPPORTED_LANGUAGE_CODES } from '../config/languages.js';
 import { localizeComplaintView, translateTextToEnglish } from '../services/multilingualService.js';
 
 const router = express.Router();
+router.use(areaRoutes);
 
 const submissionLimiter = rateLimit({
   windowMs: DEFAULT_VALIDATION_CONFIG.submissionRateLimitWindowMs,
@@ -621,11 +623,23 @@ router.get('/public', async (req, res, next) => {
 // Geospatial nearby search
 router.get('/nearby', async (req, res, next) => {
   try {
-    const lat = Number(req.query.lat || 16.5062);
-    const lng = Number(req.query.lng || 80.648);
-    const maxDistance = Math.min(25000, Number(req.query.radiusMeters || 5000));
-
+    const lat = Number(req.query.lat ?? 16.5062);
+    const lng = Number(req.query.lng ?? 80.648);
+    const maxDistance = Math.min(25000, Number(req.query.radiusMeters ?? 5000));
+    if (![lat, lng, maxDistance].every(Number.isFinite) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || maxDistance <= 0) {
+      return res.status(400).json({ error: 'Choose a valid location and radius.' });
+    }
+    const { category, status, search } = req.query;
+    const filter = {};
+    if (category && category !== 'all') filter.category = String(category).slice(0, 120);
+    if (status && status !== 'all') filter.status = String(status).slice(0, 60);
+    if (search) {
+      const rx = new RegExp(String(search).slice(0, 120).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ complaintId:rx }, { title:rx }, { description:rx }, { wardName:rx }, { city:rx },
+        { address:rx, isResidentialPrivacyProtected:{ $ne:true } }];
+    }
     const items = await Complaint.find({
+      ...filter,
       'validationResult.status': { $in: ['AUTO_APPROVED', 'MANUALLY_APPROVED'] },
       location: {
         $near: {

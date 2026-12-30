@@ -6,7 +6,7 @@ const MAX_ACCURACY_RADIUS_METERS = 500;
 /**
  * Draws the selected GPS position marker and its optional accuracy circle on a Google Map.
  */
-export default function SelectedLocationLayer({ map, maps, selectedPosition, accuracyRadiusMeters }) {
+export default function SelectedLocationLayer({ map, maps, selectedPosition, accuracyRadiusMeters, searchRadiusMeters }) {
   const lat = Number(selectedPosition?.lat);
   const lng = Number(selectedPosition?.lng);
   const radius = Number(accuracyRadiusMeters);
@@ -15,6 +15,12 @@ export default function SelectedLocationLayer({ map, maps, selectedPosition, acc
     if (!map || !maps || !Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
 
     const overlays = [];
+    if (searchRadiusMeters > 0) {
+      overlays.push(new maps.Circle({
+        map, center:{ lat, lng }, radius:searchRadiusMeters, clickable:false,
+        strokeColor:'#00715e', strokeOpacity:0.85, strokeWeight:2, fillColor:'#00715e', fillOpacity:0.055,
+      }));
+    }
     if (Number.isFinite(radius) && radius > 0) {
       overlays.push(
         new maps.Circle({
@@ -43,7 +49,7 @@ export default function SelectedLocationLayer({ map, maps, selectedPosition, acc
     return () => {
       for (const overlay of overlays) overlay.setMap(null);
     };
-  }, [map, maps, lat, lng, radius]);
+  }, [map, maps, lat, lng, radius, searchRadiusMeters]);
 
   return null;
 }
