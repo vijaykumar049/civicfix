@@ -49,10 +49,16 @@ export default function GoogleAuthButton({ signup, busy, onCredential }) {
           theme: 'outline', size: 'large', shape: 'rectangular', width, locale: lang,
           text: signup ? 'signup_with' : 'signin_with',
         });
-        // Google inserts a zero-size iframe before its button is interactive.
+        // The official SDK can expose a keyboard-ready button immediately,
+        // before swapping in the personalised iframe on a slower connection.
         const frame = target.querySelector('iframe');
+        const button = target.querySelector('button:enabled, [role=button][tabindex="0"]');
+        if (button?.offsetWidth && button.offsetHeight) {
+          setState('ready');
+          return;
+        }
         if (!frame) {
-          setState(target.childElementCount ? 'ready' : 'googleUnavailable');
+          setState('googleUnavailable');
           return;
         }
         function checkFrame() {

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 148" fill="none">
+  <defs>
+    <linearGradient id="hills" x2="0" y2="1"><stop stop-color="#84c8af" stop-opacity=".16"/><stop offset="1" stop-color="#84c8af" stop-opacity=".01"/></linearGradient>
+    <g id="arch" stroke-width="1.35"><path d="M0 86v20h4v-5a18 12 0 0 1 36 0v5h4V86M2 82v-6m-1 0h2"/></g>
+  </defs>
+  <circle cx="178" cy="51" r="25" fill="#e2f79c" opacity=".18"/>
+  <path d="M-4 32Q10 21 24 39L34 46Q55 40 75 63L93 72Q111 60 132 70L163 74Q192 60 215 64L250 39L265 43V101H-4Z" fill="url(#hills)"/>
+  <g stroke="#80c5ab" stroke-linecap="round" stroke-linejoin="round" opacity=".49">
+    <path d="M-4 30Q10 21 24 39L34 46Q55 40 75 63L93 72Q111 60 132 70L163 74Q192 60 215 64L250 39L265 43M0 55l7-2 27 6 11-2 22 9 16 9m106-2 14-3 9 1 32-17 17 5"/>
+    <path d="M21 82V66h8v16m-6-16 2-7 2 7m5 16V71h6v11m3-1V69h9v13m3-1V75h12v7m148-1V70h11v12m3 0V65h7v17m2 0V72h9v10M0 82h260M0 86h260"/>
+    <use href="#arch" x="-2"/><use href="#arch" x="42"/><use href="#arch" x="86"/><use href="#arch" x="130"/><use href="#arch" x="174"/><use href="#arch" x="218"/>
+    <path d="M-10 107h28m-4 7h54m-32-6h20m18-2h27m-12 5h33m-7-4h29m17 0h22m-12 5h39m3-4h36M30 122h39m-12 4h16m26-9h19m-10 15h37m-1-15h18m23 5h27m-7 5h17m12-11h21M65 29q7 0 10 7 2-6 9-7m6-12q5 0 7 5 1-4 6-5m20 28q5 0 7 5 1-5 7-5"/>
+  </g>
+</svg>

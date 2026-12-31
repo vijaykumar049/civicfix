@@ -1,6 +1,9 @@
+import '../styles/receipt.css';
 import React, { useRef } from 'react';
-import { QRCodeCanvas } from 'qrcode.react';
-import { Copy, Download, Share2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
+import { Copy, Download, Share2, Printer } from 'lucide-react';
+import { Brand } from './Brand';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -42,7 +45,16 @@ export default function TrackingReceipt({ code }) {
         <button type="button" className="link" onClick={copy}><Copy size={15}/>{t('copyId')}</button>
         <button type="button" className="link" onClick={save}><Download size={15}/>{t('saveQr')}</button>
         <button type="button" className="link" onClick={share}><Share2 size={15}/>{t('shareTracking')}</button>
+        <button type="button" className="link" onClick={() => window.print()}><Printer size={15}/>{t('printQr')}</button>
       </div>
     </div>
+    {createPortal(<section className="receipt-print">
+      <Brand />
+      <h1>{t('receiptTitle')}</h1>
+      <QRCodeSVG value={url} size={190} marginSize={4} level="M" title={code}/>
+      <strong>{code}</strong>
+      <p>{t('qrHelp')}</p>
+      <small>{url}</small>
+    </section>, document.body)}
   </div>;
 }

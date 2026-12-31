@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, PieChart, Pie, Cell, Legend } from 'recharts';
+import { OutcomeChart, CategoryChart } from '../components/PerformanceCharts';
 import { ShieldCheck, TrendingUp, AlertTriangle, Building2 } from 'lucide-react';
 import api from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import AccountabilityDashboardView from '../components/AccountabilityDashboardView';
 
-const COLORS = ['#00715e', '#e39832', '#438bcc', '#8066b7', '#e16e63', '#14ac9c'];
+
 
 export default function TransparencyPage() {
   const { addToast } = useAuth();
@@ -23,11 +23,10 @@ export default function TransparencyPage() {
     return () => controller.abort();
   }, [attempt]);
 
-  const topCategories = (summary?.categoryCounts || []).filter(c => c.count > 0)
-    .map(c => ({...c, category:t(c.category)}));
+  const topCategories = (summary?.categoryCounts || []).filter(c => c.count > 0);
   const stats = summary?.stats;
   return (
-    <div className="staff-workspace max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="staff-workspace city-performance max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="workspace-title">
         <span className="text-xs font-semibold uppercase tracking-wider">{t('dataSource')}</span>
         <h1>{t('reportStats')}</h1>
@@ -58,35 +57,11 @@ export default function TransparencyPage() {
       {!stats.totalComplaints ? <div className="panel muted">{t('noPublic')}</div> : <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 civic-card p-6 space-y-3">
           <h2 className="font-display text-lg font-bold">{t('byCity')}</h2>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={summary?.cityStats || []}>
-                <XAxis dataKey="city" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend iconType="circle" iconSize={10}/>
-                <Bar dataKey="resolved" name={t('resolved')} fill="#00715e" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="open" name={t('active')} fill="#e8a748"  radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <OutcomeChart rows={summary?.cityStats} labelKey="city"/>
         </div>
-
         <div className="lg:col-span-5 civic-card p-6 space-y-3">
           <h2 className="font-display text-lg font-bold">{t('byCategory')}</h2>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={topCategories} dataKey="count" nameKey="category" innerRadius={46} outerRadius={78}>
-                  {topCategories.map((_, idx) => (
-                    <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend iconType="circle" iconSize={9} wrapperStyle={{fontSize:11, maxHeight:70, overflow:'auto'}}/>
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+          <CategoryChart items={topCategories}/>
         </div>
       </div>}
       </>}

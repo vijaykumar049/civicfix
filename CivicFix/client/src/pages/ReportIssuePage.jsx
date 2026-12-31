@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { CategorySymbol } from '../components/ComplaintTools';
 import TrackingReceipt from '../components/TrackingReceipt';
 import { ArrowRight, CheckCircle2, ClipboardList, Info, MapPin, Mic, ShieldCheck, Camera, Check } from 'lucide-react';
 import api from '../services/api';
@@ -305,6 +306,12 @@ export default function ReportIssuePage() {
     ['photo', Camera, !!photo],
     ['confirmShort', ShieldCheck, consent],
   ];
+  function chooseCategory(value) {
+    if (value === category) return;
+    setCategory(value);
+    if (saved || uploadStatus !== 'idle') replacePhoto([]);
+  }
+  const completed = checklist.filter(([, , done]) => done).length;
   const next = checklist.find(([, , done]) => !done)?.[0];
   function jumpTo(key) {
     const section = document.getElementById('report-' + key);
@@ -312,7 +319,13 @@ export default function ReportIssuePage() {
     section?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   return <form className="page report-form" onSubmit={submit}>
-    <div><h1>{t('quickReport')}</h1><p className="muted mt-1">{t('reportPrompt')}</p></div>
+    <div className="row page-intro">
+      <div><h1>{t('quickReport')}</h1><p className="muted mt-1">{t('reportPrompt')}</p></div>
+      <div className="step-count">
+        <label htmlFor="progress-report">{t('stepsDone')} <strong>{completed} / {checklist.length}</strong></label>
+        <progress id="progress-report" max={checklist.length} value={completed}/>
+      </div>
+    </div>
     <div className="checklist" role="group" aria-label={t('checklist')}>
       {checklist.map(([key,Icon,done]) => <button type="button" key={key} className={done ? 'checked' : ''}
         aria-current={key === next ? 'step' : undefined} onClick={() => jumpTo(key)}>
@@ -323,7 +336,13 @@ export default function ReportIssuePage() {
     <div className="grid-two">
       <section id="report-details" tabIndex={-1} className="stack panel">
         <h2 className="flex gap-2 items-center"><ClipboardList size={20}/>{t('details')}</h2>
-        <label className="field">{t('category')}<select required disabled={busy} value={category} onChange={e => { setCategory(e.target.value); if (saved || uploadStatus !== 'idle') replacePhoto([]); }}>
+        <div className="category-shortcuts" role="group" aria-label={t('commonIssues')}>
+          {[['Potholes','roadShort'],['Garbage accumulation','wasteShort'],['Damaged streetlights','lightShort'],['Water leakage','waterShort']].map(([value,label]) =>
+            <button type="button" disabled={busy} key={value} aria-pressed={category === value} onClick={() => chooseCategory(value)}>
+              <CategorySymbol category={value}/>{t(label)}
+            </button>)}
+        </div>
+        <label className="field">{t('category')}<select required disabled={busy} value={category} onChange={e => chooseCategory(e.target.value)}>
           <option value="">{t('choose')}</option>{categories.map(c => <option value={c} key={c}>{t(c)}</option>)}
         </select></label>
         <label className="field">{t('title')}<input name="title" placeholder={t('titleHint')} required disabled={busy} maxLength={200} value={title} onChange={e=>setTitle(e.target.value)}/></label>

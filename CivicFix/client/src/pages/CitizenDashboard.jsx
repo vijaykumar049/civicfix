@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CircleCheck, CircleX, ClipboardList, Clock3, LocateFixed, MapPin, Pin, Plus, SearchX } from 'lucide-react';
+import { ArrowRight, ListChecks, CircleCheck, CircleX, ClipboardList, Clock3, LocateFixed, MapPin, Pin, Plus, SearchX } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import AreaUpdates from '../components/AreaUpdates';
@@ -23,6 +23,7 @@ export default function CitizenDashboard() {
     else groups.active.push(c);
     if (pins.includes(c.complaintId)) groups.pinned.push(c);
   }
+  const awaitingReview = reports.find(c => c.status === 'Resolved');
   const visible = filterReports(groups[tab], query, order, t, pins);
   function clearFilters() { setTab('all'); setQuery(''); setOrder('newest'); }
   return <div className="page dashboard">
@@ -48,6 +49,11 @@ export default function CitizenDashboard() {
             </button>;
           })}
         </div>
+        {awaitingReview && tab === 'all' && !query && <Link className="review-callout" to={'/track/' + awaitingReview.complaintId + '#verify-repair'}>
+          <ListChecks size={22}/>
+          <span><strong>{t('reviewFirst')}</strong><small>{awaitingReview.title}</small></span>
+          <span>{t('verifyRepair')}<ArrowRight size={17}/></span>
+        </Link>}
         <section className="panel complaints-panel">
           <div className="row">
             <h2 aria-live="polite">{t('myReports')} <small>({visible.length})</small></h2>

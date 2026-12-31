@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams, Navigate } from 'react-router-dom';
-import { LoaderCircle, Mail, Eye, EyeOff, LockKeyhole, ArrowRight, UserRound, MapPin, Play, X, Search } from 'lucide-react';
+import { LoaderCircle, Mail, ShieldCheck, HardHat, Landmark, ArrowRight, UserRound, MapPin, Play, X, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import PortalGuide, { PortalHeader } from '../components/PortalGuide';
 import GoogleAuthButton from '../components/GoogleAuthButton';
+import PasswordFields from '../components/PasswordFields';
 import PasswordResetForm from '../components/PasswordResetForm';
 
 export default function LoginPage({ signup = false, recovery = false }) {
@@ -37,7 +38,6 @@ function LoginForm({ role, signup }) {
   const location = useLocation();
   const { login, loginWithGoogle, register } = useAuth();
   const { t, lang } = useLanguage();
-  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const googleRequest = useRef(null);
@@ -50,6 +50,7 @@ function LoginForm({ role, signup }) {
   }, [busy]);
   const isCitizen = role === 'citizen';
   const admin = role === 'admin';
+  const RoleIcon = admin ? ShieldCheck : role === 'officer' ? Landmark : HardHat;
   const tracking = location.state?.from?.match(/^\/track\/([a-z0-9-]{1,100})$/i)?.[1];
   const forgotLink = <Link className="link" to="/forgot-password" state={location.state}>{t('forgotPassword')}</Link>;
 
@@ -93,14 +94,13 @@ function LoginForm({ role, signup }) {
   const field = (name, label, Icon, attrs) => <div className="auth-field">
     <div className="auth-field-header">
       <label htmlFor={'auth-' + name}>{t(label)}</label>
-      {name === 'password' && isCitizen && !signup && forgotLink}
     </div>
     <span className="input-box"><Icon size={18} strokeWidth={1.8} />
       <input required id={'auth-' + name} name={name} {...attrs} />
-      {name === 'password' && <button type="button" onClick={() => setVisible(v => !v)} aria-label={t(visible ? 'hidePassword' : 'showPassword')}>{visible ? <EyeOff size={18}/> : <Eye size={18}/>}</button>}
     </span>
   </div>;
   return <div className={'auth-form ' + (signup ? 'signup' : '')}>
+    {!isCitizen && <div className="staff-access"><RoleIcon size={17}/>{t('staffOnly')}</div>}
     <h1>{t(signup ? 'createAccount' : admin ? 'adminSignIn' : role === 'citizen' ? 'welcomeBack' : role + 'SignIn')}</h1>
     <p className="auth-lede">{t(signup ? 'newAccountInfo' : admin ? 'adminInfo' : role === 'citizen' ? 'signInInfo' : 'staffInfo')}</p>
     {tracking && <div className="tracking-intent"><Search size={16}/><span>{t('trackId')} · {tracking}</span>
@@ -111,12 +111,11 @@ function LoginForm({ role, signup }) {
       <LoaderCircle size={18} className="animate-spin" />{t(slow ? 'serverStarting' : 'checkingSignIn')}
       {busy === 'google' && slow && <button className="link" onClick={() => googleRequest.current?.abort()}>{t('cancel')}</button>}
     </div>}
-    <form onSubmit={submit}>
+    <form onInput={() => error && setError('')} onSubmit={submit}>
       {signup && <div className="auth-pair">{field('name','fullName',UserRound,{autoComplete:'name', minLength:2, maxLength:120})}
         {field('city','cityLabel',MapPin,{autoComplete:'address-level2',maxLength:80})}</div>}
       {field('email','emailAddress',Mail,{type:'email',autoComplete:'username', placeholder:'name@example.com', maxLength:254})}
-      {field('password','passwordLabel',LockKeyhole,{type:visible ? 'text' : 'password',autoComplete:signup ? 'new-password' : 'current-password',placeholder:t(signup ? 'passwordRule' : 'passwordHint'),minLength:signup ? 8 : 1})}
-      {signup && field('confirm','confirmPassword',LockKeyhole,{type:visible ? 'text' : 'password',autoComplete:'new-password',placeholder:t('repeatPassword')})}
+      <PasswordFields signup={signup} busy={Boolean(busy)} help={isCitizen && !signup && forgotLink} />
       {error && <div className="notice error" role="alert">{t(error)}</div>}
       <button type="submit" className="primary auth-submit" disabled={Boolean(busy)}>{t(busy ? 'pleaseWait' : signup ? 'createAccount' : 'signIn')}<ArrowRight size={19}/></button>
     </form>

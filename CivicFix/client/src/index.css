@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --primary:#006856; --deep:#123b34; --ink:#142f2e; --muted:#5b706f; --border:#dce6e2; --paper:#fff; --wash:#f4f8f6; --mint:#e2f5ea; --strong:#005346; --shadow:0 6px 28px rgba(22,62,52,.045); }
-.dark { --primary:#8de2bd; --deep:#d0f1e1; --ink:#eaf4f0; --muted:#a9bfb9; --border:#2d4443; --paper:#13272b; --wash:#0d1b20; --mint:#20423c; --strong:#b4ebd3; --shadow:none; color-scheme:dark; }
+:root { --primary:#006856; --deep:#123b34; --ink:#142f2e; --muted:#5b706f; --border:#dce6e2; --paper:#fff; --wash:#f3f7f6; --mint:#e2f5ea; --strong:#005346; --shadow:0 6px 28px rgba(22,62,52,.045); }
+html.dark { --primary:#8de2bd; --deep:#d0f1e1; --ink:#eaf4f0; --muted:#a9bfb9; --border:#2d4443; --paper:#13272b; --wash:#0d1b20; --mint:#20423c; --strong:#b4ebd3; --shadow:none; color-scheme:dark; }
 html, body, #root {min-height:100%; margin:0}
 body, h1, h2, h3, h4, .font-display,.civicfix-map {font-family:'Manrope Variable','Noto Sans Devanagari Variable','Noto Sans Telugu Variable',system-ui,sans-serif;}
 body{ background:var(--wash); color:var(--ink); font-size:14px; }

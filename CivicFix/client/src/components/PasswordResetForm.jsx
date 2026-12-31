@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Mail, KeyRound, LockKeyhole, Check } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import PasswordFields from './PasswordFields';
 import api from '../services/api';
 
 const steps = [
@@ -66,7 +67,6 @@ export default function PasswordResetForm() {
       <span className="input-box"><Icon size={18}/><input name={name} required disabled={busy} {...attrs} /></span>
     </label>;
   }
-  const password = { type: 'password', minLength: 8, autoComplete: 'new-password' };
   return <div className="auth-form reset-card">
     <ol className="reset-steps" aria-label={t('resetPassword')}>
       {[['emailAddress', Mail], ['otpLabel', KeyRound], ['newPassword', LockKeyhole]].map(([key, Icon], index) =>
@@ -76,13 +76,10 @@ export default function PasswordResetForm() {
     </ol>
     <h1 aria-live="polite">{t(title)}</h1>
     <p className="auth-lede">{t(info)}{step === 1 && <strong className="block break-all">{email}</strong>}</p>
-    {step < 3 && <form key={step} onSubmit={submit}>
+    {step < 3 && <form key={step} onInput={() => error && setError('')} onSubmit={submit}>
       {step === 0 && field('email', 'emailAddress', Mail, { type:'email', autoComplete:'email', defaultValue:email, maxLength:254 })}
       {step === 1 && field('otp', 'otpLabel', KeyRound, { inputMode:'numeric', pattern:'[0-9]{6}', maxLength:6, autoComplete:'one-time-code', autoFocus:true })}
-      {step === 2 && <>
-        {field('newPassword', 'newPassword', LockKeyhole, { ...password, autoFocus:true })}
-        {field('confirm', 'confirmNewPassword', LockKeyhole, password)}
-      </>}
+      {step === 2 && <PasswordFields reset busy={busy}/>}
       {error && <div role="alert" className="notice error">{t(error)}</div>}
       <button type="submit" className="primary auth-submit" disabled={busy}>{t(busy ? 'pleaseWait' : action)}<ArrowRight size={18}/></button>
       {step > 0 && <div className="auth-field-header">

@@ -1,8 +1,8 @@
 import ProtectedImage from '../components/ProtectedImage';
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import TrackingReceipt from '../components/TrackingReceipt';
-import { Check, CheckCircle2, RotateCcw, Circle, ScanLine, Search, ArrowRight, Clock3, History, MapPin } from 'lucide-react';
+import { Check, CheckCircle2, RotateCcw, Circle, ScanLine, Search, ArrowRight, Clock3, History, MapPin, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ComplaintLink, ReportStatus, useMyComplaints } from '../components/ComplaintTools';
@@ -50,6 +50,7 @@ function RecentReports() {
 
 export default function TrackComplaintPage() {
   const { id } = useParams();
+  const { hash } = useLocation();
   const { lang, t } = useLanguage();
   const { user, addToast, revision } = useAuth();
   const [data,setData] = useState(null);
@@ -67,6 +68,13 @@ export default function TrackComplaintPage() {
     return () => abort.abort();
   },[id,lang,refresh,revision]);
   const c = data?.complaint;
+  const canReview = data?.canVerify && c?.status === 'Resolved';
+  useEffect(() => {
+    if (!canReview || hash !== '#verify-repair') return;
+    const review = document.getElementById('verify-repair');
+    review?.focus({ preventScroll:true });
+    review?.scrollIntoView({ block:'center' });
+  }, [canReview, hash, id]);
   const TRACK_STEPS = ['Submitted', 'Approved', 'Assigned', 'In Progress', 'Pending Verification', 'Resolved'];
   const effectiveStatus =
     c?.status === 'Citizen Verified'
@@ -91,9 +99,9 @@ export default function TrackComplaintPage() {
     } catch {addToast(t('unavailable'),'error');} finally {setBusy(false);}
   }
   return <div className={'page ' + (id ? 'track-detail' : 'track-start')}>
-    <div className={id ? 'row' : 'panel track-intro'}>
+    <div className={id ? 'row page-intro' : 'panel track-intro'}>
       {!id && <span className="badge-icon"><ScanLine size={29}/></span>}
-      <h1>{t('quickTrackBtn')}</h1>
+      <div><h1>{t('quickTrackBtn')}</h1>{id && <p className="muted">{t('trackSubtitle')}</p>}</div>
       {!id && <p className="muted">{t('trackHelp')}</p>}
       <TrackSearch key={id} initial={id} retry={() => { setError(''); setRefresh(n=>n+1); }}/>
     </div>
@@ -101,7 +109,7 @@ export default function TrackComplaintPage() {
     {!id && user.role === 'citizen' && <RecentReports/>}
     {id && !data && !error && <div className="skeleton h-52"/>}
     {c && c.status !== 'Rejected' && activeStepIdx >= 0 && <section className="panel progress-panel">
-      <h2>{t('complaintProgress')}</h2>
+      <div className="row"><h2>{t('complaintProgress')}</h2><ReportStatus report={c}/></div>
       <ol className="status-steps">
         {TRACK_STEPS.map((step, idx) => <li key={step}
           className={idx <= activeStepIdx ? 'reached' : ''} aria-current={idx === activeStepIdx ? 'step' : undefined}>
@@ -152,9 +160,16 @@ export default function TrackComplaintPage() {
             <div><small>{new Date(entry.createdAt).toLocaleString(lang+'-IN')}</small></div>
             {entry.note && <p className="muted text-xs">{entry.note}</p>}</div></div>)}
         </section>
-        {data.canVerify && c.status === 'Resolved' && <section className="panel stack">
+        {canReview && <section className="panel stack repair-check" id="verify-repair" tabIndex={-1}>
           <h2>{t('verifyRepair')}</h2>
-          <select className="control" aria-label={t('rating')} value={rating} onChange={e=>setRating(+e.target.value)}>{[5,4,3,2,1].map(n=><option value={n} key={n}>{'★'.repeat(n)}</option>)}</select>
+          <p className="muted">{t('checkRepair')}</p>
+          <fieldset className="repair-rating">
+            <legend>{t('rating')}</legend>
+            {[1,2,3,4,5].map(n=><label key={n}>
+              <input type="radio" name="rating" checked={rating===n} onChange={() => setRating(n)} aria-label={n + ' / 5'}/>
+              <Star size={25} fill={n<=rating ? 'currentColor' : 'none'}/>
+            </label>)}
+          </fieldset>
           <textarea className="control" aria-label={t('feedback')} placeholder={t('feedback')} maxLength={350} value={comment} onChange={e=>setComment(e.target.value)}/>
           <div className="row"><button disabled={busy} onClick={()=>verify('verify')} className="primary"><CheckCircle2 size={18}/>{t('confirmRepair')}</button>
             <button disabled={busy} onClick={()=>verify('reopen')} className="secondary"><RotateCcw size={18}/>{t('reopen')}</button></div>

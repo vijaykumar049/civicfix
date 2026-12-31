@@ -1,0 +1,10 @@
+.receipt-print {display:none}
+/* Only the receipt is mounted outside #root. Never print evidence or GPS data. */
+@media print {
+  html:has(.receipt-print),body:has(.receipt-print) {background:white;color:#102e30;color-scheme:light;--deep:#103d39}
+  body:has(.receipt-print)>:not(.receipt-print) {display:none!important}
+  .receipt-print {display:grid;justify-items:center;gap:12pt;padding:28pt;margin:24pt auto;max-width:420pt;border:1pt dashed #4e7a71;border-radius:12pt;text-align:center;break-inside:avoid}
+  .receipt-print h1 {font-weight:700;font-size:19pt}
+  .receipt-print strong {font-size:16pt;letter-spacing:.05em}
+  .receipt-print small {font-size:10pt;overflow-wrap:anywhere}
+}

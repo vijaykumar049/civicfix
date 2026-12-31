@@ -116,7 +116,7 @@ export default function LiveMapPage() {
   }
 
   return <div className="page live-map">
-    <div className="row">
+    <div className="row page-intro">
       <div><h1>{t('quickLiveMap')}</h1><p className="muted">{t(nearby ? 'mapInfo' : 'locateTip')}</p></div>
       <button className="primary" disabled={locating} onClick={() => {
         if (near) setFixAttempt(n => n + 1);
@@ -154,6 +154,7 @@ export default function LiveMapPage() {
       </div>
       {geoError && <div role="alert" className="notice error">{t(geoError)}</div>}
       {error && <div role="alert" className="notice error row">{t('unavailable')}<button onClick={() => setRefresh(n => n + 1)}>{t('retry')}</button></div>}
+      <div className="map-explorer">
       <div className="map-canvas" ref={mapSection}>
         {target && <div className="focus-card">
           <Link to={'/track/' + target.complaintId}><MapPin size={17}/><span>{target.title}</span><ArrowRight size={16}/></Link>
@@ -162,11 +163,11 @@ export default function LiveMapPage() {
         <ComplaintMap center={center} zoom={zoom} selectedPosition={nearby || null} accuracyRadiusMeters={position?.accuracyMeters}
           searchRadiusMeters={nearby ? radius : null} complaints={reports} showClusters={clusters} showHeatmap={heat} heightClass="map-height"/>
       </div>
+      <section className="map-sidebar" aria-label={t('mapResults')}>
+      <h2 aria-live="polite">{t(nearby ? 'nearestIssues' : 'mapResults')} {!loading && <span>{reports.length}</span>}</h2>
       {loading ? <p className="muted" role="status">{t(locating ? 'locating' : 'pleaseWait')}</p> : !reports.length && !error && <p className="muted">{t('noPublic')}</p>}
-    </section>
-    {!loading && reports.length > 0 && <>
-      <h2 aria-live="polite">{t(nearby ? 'nearestIssues' : 'mapResults')} ({reports.length})</h2>
-      <div className="map-results">{reports.map(c => <article className="panel" key={c._id}>
+      {!loading && reports.length > 0 &&
+      <div className="map-results">{reports.map(c => <article className="panel" key={c._id} data-focused={target?.complaintId === c.complaintId}>
         <div className="row"><strong>{c.complaintId}</strong><ReportStatus report={c}/></div>
         <h3><Link to={'/track/' + c.complaintId}>{c.title}</Link></h3>
         <small className="flex gap-1.5 items-center"><MapPin size={14}/>{[c.wardName,c.city].filter(Boolean).join(', ')}
@@ -177,7 +178,9 @@ export default function LiveMapPage() {
           <button className="link" onClick={() => focus(c)}><Scan size={15}/>{t('mapFocus')}</button>
           <Link className="link" to={'/track/' + c.complaintId}>{t('navTrack')}<ArrowRight size={16}/></Link>
         </div>
-      </article>)}</div>
-    </>}
+      </article>)}</div>}
+      </section>
+      </div>
+    </section>
   </div>;
 }

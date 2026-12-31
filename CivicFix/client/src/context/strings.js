@@ -1,5 +1,79 @@
 // Each row contains the English, Hindi and Telugu strings in that order.
 const source = `
+alertsShort|Alerts|सूचनाएँ|నోటీసులు
+usersShort|Users|उपयोगकर्ता|యూజర్లు
+unitsShort|Departments & wards|विभाग और वार्ड|విభాగాలు, వార్డులు
+staffOnly|Staff access|कर्मचारी प्रवेश|సిబ్బంది ప్రవేశం
+capsOn|Caps Lock is on|कैप्स लॉक चालू है|క్యాప్స్ లాక్ ఆన్‌లో ఉంది
+matches|Passwords match|पासवर्ड मेल खाते हैं|పాస్‌వర్డ్‌లు సరిపోలాయి
+recentLimit|Search covers the most recent 120 complaints.|खोज में नवीनतम 120 शिकायतें शामिल हैं।|గత 120 ఫిర్యాదుల్లో వెతకవచ్చు.
+fromDate|From|से|ప్రారంభ తేదీ
+toDate|To|तक|ముగింపు తేదీ
+areaLabel|City or area|शहर या क्षेत्र|నగరం లేదా ప్రాంతం
+deptLabel|Department|विभाग|విభాగం
+openCount|Open complaints|खुली शिकायतें|పెండింగ్ ఫిర్యాదులు
+slaLabel|Within service deadline|समय सीमा के भीतर|గడువులోపు
+resolutionTime|Average repair time|औसत समाधान समय|సగటు పరిష్కార సమయం
+emergencyTime|Emergency response|आपातकालीन प्रतिक्रिया|అత్యవసర స్పందన
+flagRate|Suspected fake reports|संदिग्ध शिकायतें|అనుమానాస్పద ఫిర్యాదులు
+duplicateRate|Duplicate reports|दोहराई गई शिकायतें|నకిలీ ప్రతులు
+submittedAt|Submitted on|दर्ज करने की तारीख|ఫిర్యాదు తేదీ
+noWorker|Unassigned|आवंटित नहीं|కేటాయించలేదు
+duplicateCases|Duplicates|दोहराई गई|మళ్లీ వచ్చినవి
+photoReview|Photo review|फ़ोटो की समीक्षा|ఫోటో సమీక్ష
+dataView|Chart view|चार्ट दृश्य|చార్ట్ వీక్షణ
+rate|Resolved|समाधान|పరిష్కారం
+count|Count|संख्या|సంఖ్య
+otherReports|Other reports|अन्य शिकायतें|ఇతర ఫిర్యాదులు
+uncategorized|Unspecified|अनिर्दिष्ट|వివరాలు లేవు
+escalated|Escalated|आगे भेजी गईं|పై అధికారికి పంపినవి
+departmentOutcomes|Repairs by department|विभाग के अनुसार मरम्मत|విభాగాల వారీగా మరమ్మతులు
+wardStats|Complaints by ward|वार्ड के अनुसार शिकायतें|వార్డుల వారీగా ఫిర్యాదులు
+recurringAreas|Recurring issues by area|क्षेत्र के अनुसार बार-बार आने वाली समस्याएँ|తరచూ సమస్యలు వచ్చే ప్రాంతాలు
+workerPerformance|Worker performance|कर्मचारी का प्रदर्शन|సిబ్బంది పనితీరు
+privacySummary|Personal details are hidden|व्यक्तिगत जानकारी छिपी है|వ్యక్తిగత వివరాలు కనిపించవు
+servicePerformance|Service standards and response times|सेवा मानक और प्रतिक्रिया समय|సేవా ప్రమాణాలు, స్పందన సమయం
+allReports|All complaints|सभी शिकायतें|అన్ని ఫిర్యాదులు
+queueTitle|Complaint queue|शिकायतों की सूची|ఫిర్యాదుల జాబితా
+allJobs|All tasks|सभी कार्य|అన్ని పనులు
+activeWork|Active work|चल रहे कार्य|కొనసాగుతున్న పనులు
+assignedJobs|Assigned tasks|सौंपे गए कार्य|కేటాయించిన పనులు
+needsAck|Awaiting acknowledgement|स्वीकृति की प्रतीक्षा|అంగీకారం అవసరం
+needsApproval|Needs approval|स्वीकृति आवश्यक|ఆమోదం అవసరం
+photoScan|Check a photo|फ़ोटो जाँचें|ఫొటో తనిఖీ
+scanInfo|Check for reused photos and missing camera information. Review the evidence before deciding.|दोबारा इस्तेमाल की गई फ़ोटो और कैमरा जानकारी जाँचें। निर्णय से पहले प्रमाण देखें।|మళ్లీ వాడిన ఫొటోలు, కెమెరా వివరాలు తనిఖీ చేయండి. నిర్ణయం తీసుకునే ముందు ఆధారాలను చూడండి.
+scanFile|Select photo|फ़ोटो चुनें|ఫొటో ఎంచుకోండి
+overdue|Overdue|समय सीमा पार|గడువు దాటినవి
+allQueue|All cases|सभी मामले|అన్ని కేసులు
+noTasks|No tasks in this view.|कोई कार्य नहीं है।|ఇక్కడ పనులేవీ లేవు.
+staffFind|Search ID, title, ward or worker|आईडी, शीर्षक, वार्ड या कर्मचारी खोजें|ఐడీ, శీర్షిక, వార్డు లేదా సిబ్బంది వెతకండి
+stepsDone|Steps complete|चरण पूरे हुए|పూర్తయిన దశలు
+commonIssues|Common issues|आम समस्याएँ|తరచూ వచ్చే సమస్యలు
+roadShort|Potholes|गड्ढे|రోడ్డు గుంతలు
+wasteShort|Garbage|कचरा|చెత్త
+lightShort|Streetlights|स्ट्रीट लाइट|వీధి దీపాలు
+waterShort|Leaks|रिसाव|నీటి లీకులు
+reportsFound|Matching reports|मिलती शिकायतें|సరిపోలిన ఫిర్యాదులు
+printQr|Print receipt|रसीद प्रिंट करें|రసీదు ప్రింట్ చేయండి
+receiptTitle|Complaint receipt|शिकायत रसीद|ఫిర్యాదు రసీదు
+reviewFirst|A repair is ready for your review|मरम्मत की जाँच करें|మరమ్మతు ఎలా జరిగిందో పరిశీలించండి
+checkRepair|Check the work and confirm or reopen the report.|काम जाँचें और पुष्टि करें या शिकायत फिर खोलें।|పనిని పరిశీలించి ధృవీకరించండి లేదా ఫిర్యాదును మళ్లీ తెరవండి.
+listView|List|सूची|జాబితా
+cardsView|Cards|कार्ड|కార్డులు
+reportView|Display reports|शिकायतों का दृश्य|ఫిర్యాదుల ప్రదర్శన
+signInMethod|Sign-in method|साइन इन विधि|లాగిన్ విధానం
+googleAccess|Google account|Google खाता|Google ఖాతా
+emailAccess|Email and password|ईमेल और पासवर्ड|ఈమెయిల్, పాస్‌వర్డ్
+googleAccessHelp|Use your Google account to sign in. Manage your Google password in your Google Account settings.|साइन इन करने के लिए अपने Google खाते का उपयोग करें। Google खाते की सेटिंग में अपना पासवर्ड प्रबंधित करें।|Google ఖాతాతో లాగిన్ అవ్వండి. Google ఖాతా సెట్టింగ్‌లలో మీ Google పాస్‌వర్డ్ మార్చుకోవచ్చు.
+appearance|Appearance|दिखावट|రూపం
+accountSettings|Account settings|खाता सेटिंग|ఖాతా సెట్టింగులు
+trackSubtitle|See updates, confirm repairs or reopen a complaint.|अपडेट देखें, मरम्मत की पुष्टि करें या शिकायत फिर खोलें।|స్థితిని చూడండి, మరమ్మతును ధృవీకరించండి లేదా ఫిర్యాదును మళ్లీ తెరవండి.
+reviewGuidance|Choose a different filter or refresh to check for new reports.|अन्य फ़िल्टर चुनें या नई शिकायतों के लिए रीफ़्रेश करें।|వేరే ఫిల్టర్ ఎంచుకోండి లేదా కొత్త ఫిర్యాదుల కోసం రిఫ్రెష్ చేయండి.
+seeAllReports|View all reports|सभी शिकायतें देखें|అన్ని ఫిర్యాదులు చూడండి
+expandMenu|Expand menu|मेनू खोलें|మెనూ విస్తరించండి
+compactMenu|Collapse menu|मेनू छोटा करें|మెనూ కుదించండి
+reviewShort|Review|समीक्षा|సమీక్ష
+profileShort|Profile|प्रोफ़ाइल|ప్రొఫైల్
 loadingGoogle|Loading Google…|Google लोड हो रहा है…|Google లోడ్ అవుతోంది…
 checkingSignIn|Signing you in…|साइन इन हो रहा है…|లాగిన్ అవుతోంది…
 serverStarting|Connecting to CivicFix. The first visit can take a little longer.|CivicFix से जुड़ रहे हैं। पहली बार थोड़ा समय लग सकता है।|CivicFixకు కనెక్ట్ అవుతోంది. మొదటిసారి కాస్త సమయం పట్టవచ్చు.

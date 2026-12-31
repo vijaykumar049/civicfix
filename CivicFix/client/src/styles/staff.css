@@ -1,0 +1,95 @@
+.staff-workspace {container:staff / inline-size}
+.staff-workspace .workspace-title {
+  background:url('/barrage.svg') no-repeat right bottom / auto 115%, linear-gradient(95deg,var(--mint),var(--paper));
+  padding:clamp(20px,2vw,31px);
+}
+.staff-workspace .workspace-title h1 {margin:3px 0 0;font-size:clamp(24px,2vw,32px)}
+.staff-workspace .workspace-title .uppercase {font-size:11px;letter-spacing:.09em}
+.staff-workspace .workspace-title p {margin-top:5px;color:var(--muted)}
+.staff-workspace .workspace-title :is(a,button) {
+  border-radius:10px;font-weight:740;border:1px solid var(--border);color:var(--deep);background:var(--paper);
+  justify-content:center;
+}
+.staff-workspace .header-actions a,.staff-workspace .workspace-title :is(button,a):hover {
+  background:#006856;border-color:#006856;color:white;
+}
+.staff-workspace .header-actions a:hover {background:#005043}
+.header-actions>:nth-child(2) svg {color:#b47615}
+.header-actions>:hover svg {color:inherit}
+.staff-stats {display:grid;gap:12px;grid-template-columns:repeat(8,minmax(0,1fr))}
+.officer-workspace .staff-stats {grid-template-columns:repeat(6,minmax(0,1fr))}
+.worker-workspace .staff-stats {grid-template-columns:repeat(5,minmax(0,1fr))}
+.staff-stats button {
+  display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;row-gap:9px;
+  padding:15px;text-align:left;align-items:center;
+}
+.staff-stats button:is(:hover,[aria-pressed=true]) {border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.staff-stats button[aria-pressed=true] {background:linear-gradient(120deg,var(--mint),var(--paper))}
+.staff-stats strong {font-size:26px;line-height:1.2;font-weight:800;color:var(--deep);font-variant-numeric:tabular-nums}
+.staff-stats span {grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:680;align-self:start;overflow-wrap:anywhere}
+.staff-stats svg {grid-column:2;grid-row:1;background:var(--mint);color:var(--primary);width:31px;height:31px;padding:7px;border-radius:10px}
+.staff-stats :is([data-stage=submitted],[data-stage=acknowledge]) svg {color:#996014;background:#fff0cb}
+.staff-stats :is([data-stage=working],[data-stage=assigned],[data-stage=current],[data-stage=progress]) svg {color:#25578b;background:#e2f1ff}
+.staff-stats [data-stage=pending] svg {color:#6751a6;background:#eee9ff}
+.staff-stats [data-stage=rejected] svg {color:#b3443b;background:#feeae4}
+.admin-tabs {display:flex;flex-flow:row wrap;gap:4px;padding:7px;border-radius:16px;border:1px solid var(--border);background:var(--paper)}
+.admin-tabs button {padding:9px 11px;min-height:38px;font-weight:700;text-align:left;justify-content:center;border-radius:10px}
+.admin-tabs button[aria-pressed=false] {color:var(--muted);background:transparent;border:0}
+.admin-tabs button[aria-pressed=false]:hover {color:var(--primary);background:var(--mint)}
+.queue-toolbar {display:grid;gap:18px}
+.queue-toolbar h2 {font-size:18px;font-weight:800;color:var(--deep)}
+.queue-toolbar h2 span {font-size:14px;font-weight:600;color:var(--muted)}
+.queue-search {display:flex;align-items:center;gap:10px;min-width:0;padding:0 14px;flex:0 1 340px;border:1px solid var(--border);border-radius:11px;background:var(--paper);color:var(--muted)}
+.queue-search:focus-within,.scanner label:focus-within {border-color:var(--primary);box-shadow:0 0 0 3px #00896e22}
+.queue-search input {min-width:0;width:100%;font-size:13px;font-weight:520;height:42px;background:none;outline:0;color:var(--ink)}
+.queue-search input::placeholder {color:var(--muted)}
+.queue-filters {display:flex;flex-wrap:wrap;gap:7px}
+.queue-filters button {background:var(--paper);color:var(--muted);font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;border:1px solid var(--border)}
+.queue-filters button:hover {color:var(--primary);background:var(--mint)}
+.queue-filters button[aria-pressed=true] {color:var(--primary);border-color:var(--primary);background:var(--mint)}
+.queue-empty {color:var(--muted);text-align:center;font-size:14px;padding:32px 18px}
+.task-list>div>div>* {min-width:0}
+.task-list>div {overflow-wrap:anywhere}
+.task-list input {min-width:0}
+.task-list h3 {color:var(--deep);margin-top:12px;font-weight:800}
+.scanner .secondary {font-size:13px;min-height:40px;padding:8px 16px;cursor:pointer}
+.scanner h2 {color:var(--deep);margin-bottom:4px}
+.staff-workspace table th {font-weight:750}
+.staff-workspace table td {vertical-align:middle}
+.staff-workspace table tbody tr:hover {background:color-mix(in srgb, var(--mint) 24%, transparent)}
+@container staff (max-width:1060px) {
+  .admin-workspace .staff-stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container staff (max-width:885px) {
+  .officer-workspace .staff-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .admin-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .admin-tabs button {justify-content:start}
+}
+@container staff (max-width:695px) {
+  .staff-workspace .staff-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .worker-workspace .staff-stats button:first-child {grid-column:1/-1;grid-template-columns:auto 1fr auto;grid-template-rows:1fr;gap:12px}
+  .worker-workspace .staff-stats button:first-child svg {grid-column:3}
+  .worker-workspace .staff-stats button:first-child span {grid-column:2;align-self:center}
+  .staff-stats button {padding:12px;row-gap:6px}
+  .staff-stats strong {font-size:23px}
+  .queue-search {flex:1 0 100%}
+  .queue-filters button {min-height:39px}
+  .header-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .header-actions>* {padding:8px;overflow-wrap:anywhere}
+  .admin-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-tabs button {padding-inline:8px;overflow-wrap:anywhere}
+  .admin-tabs button:first-child {grid-column:1/-1}
+  .task-list>div {padding:16px}
+}
+@container staff (max-width:359px) {
+  .header-actions {grid-template-columns:1fr}
+  .admin-tabs button {font-size:11px;gap:6px}
+  .queue-search input::placeholder {font-size:12px}
+}
+@container staff (min-width:886px) {
+  .admin-tabs {display:grid;grid-template-columns:repeat(9,auto)}
+  .admin-tabs button {padding-inline:6px;text-align:center}
+}
+@container staff (max-width:695px) {
+  .staff-workspace .workspace-title {background:linear-gradient(95deg,var(--mint),var(--paper))}
+}

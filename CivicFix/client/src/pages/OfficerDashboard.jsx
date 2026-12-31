@@ -1,8 +1,9 @@
+import { QueueStats, QueueToolbar, filterCases } from '../components/StaffTools';
 import ProtectedImage from '../components/ProtectedImage';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, AlertTriangle, CheckCircle2, UserCheck, Clock, Flag, ScanSearch, ShieldCheck, ShieldAlert, Eye, XCircle, MapPin, Bell, CheckCheck } from 'lucide-react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
+import { Download, ScanSearch, ShieldCheck, ShieldAlert, Eye, XCircle, MapPin, Bell, CheckCheck } from 'lucide-react';
+import { OutcomeChart } from '../components/PerformanceCharts';
 import api, { extractErrorMessage } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -19,6 +20,7 @@ const REJECTION_PRESETS = [
 
 export default function OfficerDashboard() {
   const { t } = useLanguage();
+  const [query, setQuery] = useState('');
   const { addToast, revision, unreadCount, notifications, markNotificationRead, markAllRead } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -225,36 +227,24 @@ export default function OfficerDashboard() {
       a.href = url;
       a.download = 'civicfix-department-report.csv';
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
       addToast(extractErrorMessage(err), 'error');
     }
   };
 
-  const list =
-    filterTab === 'overdue'
-      ? data?.overdueComplaints || []
-      : filterTab === 'submitted'
-      ? (data?.complaints || []).filter((c) => ['Submitted', 'Under Review'].includes(c.status))
-      : filterTab === 'approved'
-      ? (data?.complaints || []).filter((c) => ['Approved', 'Verified'].includes(c.status))
-      : filterTab === 'pending_verification'
-      ? (data?.complaints || []).filter((c) => c.status === 'Pending Verification')
-      : filterTab === 'resolved'
-      ? (data?.complaints || []).filter((c) => ['Resolved', 'Citizen Verified'].includes(c.status))
-      : filterTab === 'rejected'
-      ? (data?.complaints || []).filter((c) => c.status === 'Rejected')
-      : filterTab === 'duplicates'
-      ? (data?.complaints || []).filter((c) => c.isDuplicateFlagged)
-      : filterTab === 'suspicious'
-      ? (data?.complaints || []).filter(
-          (c) =>
-            ['Needs Review', 'Suspicious'].includes(c.imageVerification?.verificationStatus) ||
-            c.imageVerification?.officerReviewStatus === 'Flagged Fake'
-        )
-      : data?.complaints || [];
+  const stats = data?.stats || {};
+  const queue = data?.complaints || [];
+  const matching = filterTab === 'overdue' ? data?.overdueComplaints || []
+    : filterTab === 'duplicates' ? queue.filter(item => item.isDuplicateFlagged)
+    : filterTab === 'suspicious' ? queue.filter(item =>
+      ['Needs Review', 'Suspicious'].includes(item.imageVerification?.verificationStatus)
+        || item.imageVerification?.officerReviewStatus === 'Flagged Fake')
+    : queue;
+  const list = filterCases(matching, filterTab, query);
 
   return (
-    <div className="staff-workspace max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="staff-workspace officer-workspace max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="workspace-title flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
@@ -345,76 +335,41 @@ export default function OfficerDashboard() {
         </div>
       )}
 
-      {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-        {[
-          { label: 'Total Queue', val: data?.stats?.total || 0, icon: CheckCircle2, color: 'text-[var(--primary)]' },
-          { label: 'Needs Approval', val: data?.stats?.submitted || 0, icon: Clock, color: 'text-amber-500' },
-          { label: 'Approved / Ready', val: data?.stats?.approved || 0, icon: UserCheck, color: 'text-emerald-600' },
-          { label: 'In Progress / Assigned', val: (data?.stats?.assigned || 0) + (data?.stats?.inProgress || 0), icon: Flag, color: 'text-indigo-500' },
-          { label: 'Pending Verification', val: data?.stats?.pendingVerification || 0, icon: ScanSearch, color: 'text-violet-600' },
-          { label: 'Resolved', val: data?.stats?.resolved || 0, icon: AlertTriangle, color: 'text-teal-600' },
-        ].map((k) => {
-          const Icon = k.icon;
-          return (
-            <div key={k.label} className="civic-card p-4 flex items-center gap-3">
-              <Icon className={`w-6 h-6 ${k.color} shrink-0`} />
-              <div>
-                <div className="text-xl font-display font-bold">{loading ? '...' : k.val}</div>
-                <div className="text-[11px] text-slate-500">{k.label}</div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <QueueStats loading={loading} items={[
+        ['all', 'allQueue', stats.total],
+        ['submitted', 'needsApproval', stats.submitted],
+        ['approved', 'Approved', stats.approved],
+        ['current', 'activeWork', (stats.assigned || 0) + (stats.inProgress || 0)],
+        ['pending', 'Pending Verification', stats.pendingVerification],
+        ['resolved', 'Resolved', stats.resolved],
+      ]} value={filterTab} onChange={stage => { setFilterTab(stage); setQuery(''); }} />
 
-      {/* Standalone AI Fake-Image Verification Scanner */}
-      <div className="civic-card p-5 space-y-3">
+      <div className="civic-card scanner p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display font-bold text-base flex items-center gap-2">
-              <ScanSearch className="w-4 h-4 text-[var(--primary)]" /> AI Fake-Image &amp; Duplicate Photo Forensics Scanner
+              <ScanSearch className="w-4 h-4 text-[var(--primary)]" /> {t('photoScan')}
             </h2>
-            <p className="text-xs text-slate-500">
-              Upload any suspicious complaint image to inspect AI generator tags (Midjourney, DALL-E, Stable Diffusion, Firefly), camera EXIF markers, and database photo reuse.
-            </p>
+            <p className="text-xs text-slate-500">{t('scanInfo')}</p>
           </div>
-          <label className="px-4 py-2 rounded-xl bg-[#00715e] hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
-            {scanning ? 'Scanning...' : 'Scan Image File'}
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleScanFile} className="hidden" />
+          <label className="secondary">
+            {t(scanning ? 'checking' : 'scanFile')}
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={scanning}
+              onChange={handleScanFile} className="sr-only" />
           </label>
         </div>
         {scanResult && <ImageVerificationCard verification={scanResult} />}
       </div>
 
-      {/* Complaints Management Table */}
       <div className="civic-card p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: 'all', label: `All Queue (${data?.complaints?.length || 0})` },
-              { id: 'submitted', label: `Needs Approval (${data?.stats?.submitted || 0})` },
-              { id: 'approved', label: `Approved (${data?.stats?.approved || 0})` },
-              { id: 'pending_verification', label: `Pending Verification (${data?.stats?.pendingVerification || 0})` },
-              { id: 'resolved', label: `Resolved (${data?.stats?.resolved || 0})` },
-              { id: 'overdue', label: `Overdue (${data?.overdueComplaints?.length || 0})` },
-              { id: 'rejected', label: `Rejected (${data?.stats?.rejected || 0})` },
-            ].map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setFilterTab(t.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
-                  filterTab === t.id
-                    ? 'bg-[#00715e] text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
+        <QueueToolbar title="queueTitle" count={list.length} query={query} onSearch={setQuery}
+          value={filterTab} onChange={setFilterTab} items={[
+            ['all', 'allQueue'], ['submitted', 'needsApproval'], ['approved', 'Approved'],
+            ['current', 'activeWork'], ['pending', 'Pending Verification'], ['resolved', 'Resolved'],
+            ['overdue', 'overdue'], ['duplicates', 'duplicateCases'], ['suspicious', 'photoReview'],
+            ['rejected', 'Rejected'],
+          ]} />
+        {!list.length && !loading && <p className="queue-empty">{t('noMatches')}</p>}
         <div className="overflow-x-auto">
           <table className="officer-cases w-full text-left text-xs">
             <thead className="text-slate-500 border-b border-slate-200 dark:border-slate-800">
@@ -927,22 +882,12 @@ export default function OfficerDashboard() {
       {/* Ward Stats & Worker Performance */}
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="civic-card p-6 space-y-3">
-          <h3 className="font-display text-lg font-bold">Ward-wise Complaint Distribution</h3>
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data?.wardStats || []}>
-                <XAxis dataKey="ward" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="total" name="Total" fill="#00715e" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="resolved" name="Resolved" fill="#10B981" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <h3 className="font-display text-lg font-bold">{t('wardStats')}</h3>
+          <OutcomeChart rows={data?.wardStats} labelKey="ward"/>
         </div>
 
         <div className="civic-card p-6 space-y-3">
-          <h3 className="font-display text-lg font-bold">Worker Performance Report</h3>
+          <h3 className="font-display text-lg font-bold">{t('workerPerformance')}</h3>
           <div className="space-y-2.5">
             {(data?.workerPerformance || []).map((wp) => (
               <div key={wp.workerId} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex flex-wrap items-center justify-between gap-2 text-xs">

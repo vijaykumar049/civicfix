@@ -44,7 +44,7 @@ export default function ForcePasswordChangePage() {
   }
 
   return (
-    <main className="page" style={{ maxWidth: 520, minHeight: '100dvh', alignContent: 'center' }}>
+    <main className="page first-password">
       <div className="row">
         <Brand />
         <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export default function ForcePasswordChangePage() {
             <KeyRound size={24} />
           </span>
           <div>
-            <h1 style={{ fontSize: '22px' }}>{t('changeTempPassword')}</h1>
+            <h1>{t('changeTempPassword')}</h1>
             <p className="muted text-xs">
               {user.name} ({user.email}) · <span className="capitalize">{user.role}</span>
             </p>

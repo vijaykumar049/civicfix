@@ -1,6 +1,7 @@
+import { QueueStats, QueueToolbar, filterCases } from '../components/StaffTools';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Wrench, MapPin, Upload, CheckCircle2, MessageSquare, Clock, Bell, CheckCheck } from 'lucide-react';
+import { MapPin, Upload, MessageSquare, Bell, CheckCheck } from 'lucide-react';
 import api, { extractErrorMessage } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +13,7 @@ import { getServerClockOffset, shiftGpsTimestamp } from '../services/gpsClock';
 
 export default function WorkerDashboard() {
   const { t } = useLanguage();
+  const [query, setQuery] = useState('');
   const { user, addToast, revision, unreadCount, notifications, markNotificationRead, markAllRead } = useAuth();
   const [data, setData] = useState({ tasks: [], stats: {} });
   const [taskTab, setTaskTab] = useState('all'); // all | active | pending_verification | resolved
@@ -155,8 +157,10 @@ export default function WorkerDashboard() {
     }
   };
 
+  const visibleTasks = filterCases(data.tasks || [], taskTab, query);
+
   return (
-    <div className="staff-workspace max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="staff-workspace worker-workspace max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="workspace-title">
         <span className="text-xs font-semibold uppercase tracking-wider">{t('portalWorker')}</span>
         <h1 className="font-display text-2xl sm:text-3xl font-bold">{t('workerTitle')}</h1>
@@ -210,79 +214,27 @@ export default function WorkerDashboard() {
         </div>
       )}
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {[
-          { label: 'Assigned Tasks', val: data.stats.total || 0, icon: Wrench, color: 'text-[var(--primary)]' },
-          { label: 'Needs Acknowledge', val: data.stats.needsAcknowledge || 0, icon: Clock, color: 'text-amber-600' },
-          { label: 'In Progress', val: data.stats.inProgress || 0, icon: Wrench, color: 'text-indigo-500' },
-          { label: 'Pending Verification', val: data.stats.pendingVerification || 0, icon: Upload, color: 'text-violet-600' },
-          { label: 'Resolved', val: data.stats.completed || 0, icon: CheckCircle2, color: 'text-[#10B981]' },
-        ].map((k) => {
-          const Icon = k.icon;
-          return (
-            <div key={k.label} className="civic-card p-4 flex items-center gap-3">
-              <Icon className={`w-5 h-5 ${k.color}`} />
-              <div>
-                <div className="text-xl font-display font-bold">{loading ? '...' : k.val}</div>
-                <div className="text-[11px] text-slate-500">{k.label}</div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      <QueueStats loading={loading} items={[
+        ['all', 'assignedJobs', data.stats.total],
+        ['acknowledge', 'needsAck', data.stats.needsAcknowledge],
+        ['working', 'In Progress', data.stats.inProgress],
+        ['pending', 'Pending Verification', data.stats.pendingVerification],
+        ['resolved', 'Resolved', data.stats.completed],
+      ]} value={taskTab} onChange={stage => { setTaskTab(stage); setQuery(''); }} />
 
-      {/* Task Filter Tabs */}
-      {(() => {
-        const allTasks = data.tasks || [];
-        const activeTasks = allTasks.filter((t) => ['Approved', 'Verified', 'Assigned', 'In Progress', 'Reopened'].includes(t.status));
-        const pendingVerTasks = allTasks.filter((t) => t.status === 'Pending Verification');
-        const resolvedTasks = allTasks.filter((t) => ['Resolved', 'Citizen Verified'].includes(t.status));
-        const visibleTasks =
-          taskTab === 'active'
-            ? activeTasks
-            : taskTab === 'pending_verification'
-            ? pendingVerTasks
-            : taskTab === 'resolved'
-            ? resolvedTasks
-            : allTasks;
+      <QueueToolbar title="assignedJobs" count={visibleTasks.length} query={query} onSearch={setQuery}
+        value={taskTab} onChange={setTaskTab} items={[
+          ['all', 'allJobs'], ['active', 'activeWork'], ['acknowledge', 'needsAck'],
+          ['working', 'In Progress'], ['pending', 'Pending Verification'], ['resolved', 'Resolved'],
+        ]} />
 
-        return (
-          <>
-            <div className="flex flex-wrap gap-2">
-              {[
-                { id: 'all', label: `All Tasks (${allTasks.length})` },
-                { id: 'active', label: `Active Work (${activeTasks.length})` },
-                { id: 'pending_verification', label: `Pending Verification (${pendingVerTasks.length})` },
-                { id: 'resolved', label: `Resolved (${resolvedTasks.length})` },
-              ].map((tb) => (
-                <button
-                  key={tb.id}
-                  type="button"
-                  onClick={() => setTaskTab(tb.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold ${
-                    taskTab === tb.id
-                      ? 'bg-[#00715e] text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {tb.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Task Cards */}
-            <div className="space-y-4">
-              {visibleTasks.length === 0 && !loading && (
-                <div className="civic-card p-6 text-center text-xs text-slate-500">
-                  No tasks in this category yet.
-                </div>
-              )}
-              {visibleTasks.map((t) => (
+      <div className="task-list space-y-4">
+        {!visibleTasks.length && !loading && <div className="civic-card queue-empty">{t('noTasks')}</div>}
+        {visibleTasks.map((t) => (
           <div key={t._id} className="civic-card p-5 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <Link to={`/track/${t.complaintId}`} className="font-mono font-bold text-[var(--primary)] hover:underline">
                     {t.complaintId}
                   </Link>
@@ -412,9 +364,6 @@ export default function WorkerDashboard() {
           </div>
         ))}
       </div>
-          </>
-        );
-      })()}
 
       {/* Completion Upload Modal (Live Geo-Tagged After Photo) */}
       {activeTask && (

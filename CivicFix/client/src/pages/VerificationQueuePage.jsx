@@ -1,7 +1,7 @@
 import ProtectedImage from '../components/ProtectedImage';
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { RotateCw, Check, MessageCircle, X } from 'lucide-react';
+import { RotateCw, ClipboardCheck, Check, MessageCircle, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import api from '../services/api';
@@ -43,14 +43,17 @@ export default function VerificationQueuePage() {
     } catch {addToast(t('unavailable'),'error');}
     finally {setBusy(false);}
   }
-  return <div className="page">
-    <div className="row"><h1>{t('portalVerification')}</h1>
+  return <div className="page verification-queue">
+    <div className="row page-intro"><div><h1>{t('portalVerification')}</h1><p className="muted">{t('limitations')}</p></div>
       <button onClick={()=>setRefresh(v=>v+1)} className="secondary"><RotateCw size={16}/>{t('refresh')}</button></div>
-    <p className="muted">{t('limitations')}</p>
     <div className="tabs">{['pending','appeals','more_info','approved','rejected','all'].map(key=>
       <button key={key} disabled={busy} aria-pressed={filter===key} onClick={()=>{ if(key!==filter) {setItems(null);setFilter(key);} }}>{t(key)}</button>)}</div>
     {error && <div className="notice error">{t('unavailable')}</div>}
-    {!items ? <div className="skeleton h-36"/> : !items.length ? <div className="panel">{t('noReview')}</div> :
+    {error ? null : !items ? <div className="skeleton h-36"/> : !items.length ? <div className="panel empty-reports">
+      <span className="badge-icon"><ClipboardCheck size={30}/></span>
+      <h2>{t('noReview')}</h2><p className="muted">{t('reviewGuidance')}</p>
+      {filter !== 'all' && <button className="secondary" onClick={() => {setItems(null);setFilter('all');}}>{t('seeAllReports')}</button>}
+    </div> :
       <div className="grid lg:grid-cols-5 gap-5 items-start">
         <div className="stack lg:col-span-2 max-h-[320px] lg:max-h-[78vh] overflow-auto">
           {items.map(r=><button key={r._id} disabled={busy} onClick={()=>setSelected(r._id)} className="panel stack text-left" style={{borderColor:r._id===selected?'var(--primary)':undefined,gap:7}}>

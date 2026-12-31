@@ -188,3 +188,26 @@ html:not([lang=en]) .art-message p {max-width:25em;font-size:17px}
 .session-status {min-height:90svh;display:grid;justify-items:center;align-content:center;gap:20px;text-align:center;margin:auto;max-width:430px;padding:22px}
 .session-status p {font-weight:600;color:var(--muted)}
 .session-progress {width:185px;background:var(--border);overflow:hidden;border-radius:20px}
+
+/* Account activation has the same controls as the sign-in flow. */
+.first-password {max-width:570px;min-height:100svh;align-content:center;padding-block:34px;grid-template-columns:minmax(0,1fr)}
+.first-password .panel {border-radius:22px;padding:clamp(19px,4vw,32px);gap:21px}
+.first-password h1 {font-size:23px}
+.first-password .muted {overflow-wrap:anywhere}
+.first-password .input-box {border-color:var(--border);color:var(--muted)}
+.first-password .input-box input,.first-password .input-box input:focus {padding:0;border:0;box-shadow:none;background:transparent}
+.first-password .input-box button {color:var(--muted);padding:10px}
+.first-password>.row .secondary {min-height:40px;padding-block:8px}
+.auth-form:not(.signup) .auth-field-header a {text-underline-offset:3px}
+.auth-form .input-box:hover {border-color:#97b8ae}
+.auth-form .input-box:focus-within {border-color:var(--primary)}
+.auth-page .auth-form input:-webkit-autofill {-webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 80px #fff}
+@media(max-width:500px) {
+  .first-password>.row {align-items:center;justify-content:center}
+  .first-password form .primary {width:100%}
+  .auth-field .input-box {gap:8px}
+}
+.staff-access,.input-note {display:inline-flex;gap:7px;align-items:center;color:var(--primary);font-size:12px;font-weight:700}
+.staff-access {padding:7px 12px;border-radius:10px;background:var(--mint);margin-bottom:16px}
+.input-note.warning {color:#9e4517}
+.auth-form .input-box:has([aria-invalid=true]):not(:focus-within) {border-color:#cd7449}

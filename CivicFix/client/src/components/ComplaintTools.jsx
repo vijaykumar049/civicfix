@@ -82,13 +82,18 @@ export function ReportStatus({ report }) {
   return <span className={'chip ' + tone}>{t(attention ? 'attention' : rejected ? 'rejected' : report.status)}</span>;
 }
 
+export function CategorySymbol({ category, size = 20 }) {
+  const kind = /Water|Drainage/.test(category) ? 'water' : /light/.test(category) ? 'lights'
+    : /Garbage|sanitation/.test(category) ? 'waste' : 'roads';
+  const Icon = { water:Droplets, lights:Lightbulb, waste:Trash2, roads:Construction }[kind];
+  return <span className={'issue-symbol ' + kind} aria-hidden="true"><Icon size={size}/></span>;
+}
+
 export function ComplaintLink({ report }) {
   const { lang, t } = useLanguage();
   const { complaintId, createdAt, title, category, wardName, city, images } = report;
-  const Icon = /Water|Drainage/.test(category) ? Droplets : /light/.test(category) ? Lightbulb
-    : /Garbage|sanitation/.test(category) ? Trash2 : Construction;
   return <Link className="complaint-link" to={'/track/' + encodeURIComponent(complaintId)}>
-    <span className="report-thumb"><ProtectedImage src={images?.[0]?.url} alt={t(category)} fallback={<Icon size={25}/>} /></span>
+    <span className="report-thumb"><ProtectedImage src={images?.[0]?.url} alt={t(category)} fallback={<CategorySymbol category={category} size={24}/>} /></span>
     <div className="report-copy">
       <small>{complaintId} · {new Date(createdAt).toLocaleDateString(lang+'-IN', {day:'numeric',month:'short',year:'numeric'})}</small>
       <h3>{title}</h3>

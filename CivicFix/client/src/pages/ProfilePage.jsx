@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { UserRound, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { UserRound, LockKeyhole, ShieldCheck, Sun, Moon, KeyRound, MapPin } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import api, { extractErrorMessage } from '../services/api';
@@ -7,6 +8,7 @@ import api, { extractErrorMessage } from '../services/api';
 export default function ProfilePage() {
   const { user, refreshMe, changePassword, addToast } = useAuth();
   const { lang, t, supportedLanguages, changeLanguage } = useLanguage();
+  const { dark, toggleTheme } = useTheme();
   const [busy, setBusy] = useState(false);
   const [pwBusy, setPwBusy] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -49,8 +51,9 @@ export default function ProfilePage() {
     <div className="account-banner">
       <span className="badge-icon">{user.name.slice(0,1).toUpperCase()}</span>
       <div><h1>{user.name}</h1><p className="muted">{user.email}</p></div>
+      {user.city && <span className="account-city"><MapPin size={16}/>{user.city}</span>}
     </div>
-    <div className={user.authProvider === 'google' ? 'account-single' : 'grid-two'}>
+    <div className="grid-two">
     <form className="panel stack" onSubmit={save}>
       <h2 className="flex gap-2 items-center"><UserRound size={20}/>{t('profile')}</h2>
       <label className="field">{t('fullName')}<input autoComplete="name" name="name" defaultValue={user.name} required minLength={2} maxLength={120}/></label>
@@ -61,6 +64,20 @@ export default function ProfilePage() {
         {supportedLanguages.map(l => <option key={l.code} value={l.code}>{l.nativeName}</option>)}</select></label>
       <button className="primary" disabled={busy}>{t(busy ? 'pleaseWait' : 'save')}</button>
     </form>
+    <div className="stack">
+      <section className="panel stack">
+        <h2 className="flex gap-2 items-center"><KeyRound size={20}/>{t('accountSettings')}</h2>
+        <div className="row"><span className="muted">{t('signInMethod')}</span>
+          <strong>{t(user.authProvider === 'google' ? 'googleAccess' : 'emailAccess')}</strong>
+        </div>
+        {user.authProvider === 'google' && <p className="muted">{t('googleAccessHelp')}</p>}
+        <div className="row"><span className="muted">{t('appearance')}</span>
+          <div className="tabs" role="group" aria-label={t('appearance')}>
+            <button aria-pressed={!dark} onClick={() => dark && toggleTheme()}><Sun size={16}/>{t('lightMode')}</button>
+            <button aria-pressed={dark} onClick={() => !dark && toggleTheme()}><Moon size={16}/>{t('darkMode')}</button>
+          </div>
+        </div>
+      </section>
     {user.authProvider !== 'google' && (
       <form className="panel stack" onSubmit={updatePw}>
         <h2 className="flex gap-2 items-center"><LockKeyhole size={20}/>{t('changePasswordTitle')}</h2>
@@ -71,6 +88,7 @@ export default function ProfilePage() {
         <button className="secondary" disabled={pwBusy}><ShieldCheck size={17}/>{t(pwBusy ? 'pleaseWait' : 'changePasswordTitle')}</button>
       </form>
     )}
+    </div>
     </div>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { QueueStats, QueueToolbar, filterCases } from '../components/StaffTools';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -18,7 +19,7 @@ import {
   KeyRound,
   RefreshCw,
 } from 'lucide-react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts';
+import { OutcomeChart } from '../components/PerformanceCharts';
 import api, { extractErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -28,6 +29,7 @@ import AccountabilityDashboardView from '../components/AccountabilityDashboardVi
 export default function AdminDashboard() {
   const { revision, addToast, notifications, unreadCount, markAllRead, fetchNotifications } = useAuth();
   const { t } = useLanguage();
+  const [query, setQuery] = useState('');
   const [data, setData] = useState(null);
   const [tab, setTab] = useState('overview'); // overview | complaints | notices | accountability | users | verification | org | settings | audit
   const [complaintStatusFilter, setComplaintStatusFilter] = useState('all');
@@ -214,6 +216,7 @@ export default function AdminDashboard() {
       a.href = url;
       a.download = `civicfix-report.${type}`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
       addToast(extractErrorMessage(err), 'error');
     }
@@ -223,7 +226,7 @@ export default function AdminDashboard() {
   const filteredUsers = (data?.users || []).filter((u) => (roleFilter === 'all' ? true : u.role === roleFilter));
 
   return (
-    <div className="staff-workspace max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className="staff-workspace admin-workspace max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="workspace-title flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-amber-600">
@@ -231,7 +234,7 @@ export default function AdminDashboard() {
           </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold">{t('adminTitle')}</h1>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="header-actions flex flex-wrap gap-2">
           <Link
             to="/admin/verification-queue"
             className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5"
@@ -260,35 +263,31 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-        {[
-          { label: 'Total Complaints', val: k.totalComplaints || 0 },
-          { label: 'Submitted', val: k.submittedComplaints || 0 },
-          { label: 'Approved', val: k.approvedComplaints || 0 },
-          { label: 'Assigned', val: k.assignedComplaints || 0 },
-          { label: 'In Progress', val: k.inProgressComplaints || 0 },
-          { label: 'Pending Verification', val: k.pendingVerificationComplaints || 0 },
-          { label: 'Resolved', val: k.resolvedComplaints || 0 },
-          { label: 'Rejected', val: k.rejectedComplaints || 0 },
-        ].map((item) => (
-          <div key={item.label} className="civic-card p-4">
-            <div className="text-xl font-display font-bold">{item.val}</div>
-            <div className="text-[11px] text-slate-500 mt-0.5">{t(item.label)}</div>
-          </div>
-        ))}
-      </div>
+      <QueueStats loading={!data} items={[
+        ['all', 'Total Complaints', k.totalComplaints],
+        ['submitted', 'Submitted', k.submittedComplaints],
+        ['approved', 'Approved', k.approvedComplaints],
+        ['assigned', 'Assigned', k.assignedComplaints],
+        ['progress', 'In Progress', k.inProgressComplaints],
+        ['pending', 'Pending Verification', k.pendingVerificationComplaints],
+        ['resolved', 'Resolved', k.resolvedComplaints],
+        ['rejected', 'Rejected', k.rejectedComplaints],
+      ]} value={tab === 'complaints' ? complaintStatusFilter : null}
+        onChange={stage => {
+          setTab('complaints');
+          setComplaintStatusFilter(stage);
+          setQuery('');
+        }} />
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="admin-tabs">
         {[
           { id: 'overview', label: t('analytics'), icon: Activity },
-          { id: 'complaints', label: `All Complaints (${k.totalComplaints || 0})`, icon: FileText },
-          { id: 'notices', label: `${t('adminActivityNotices')} (${unreadCount})`, icon: Bell },
+          { id: 'complaints', label: t('caseCount'), icon: FileText },
+          { id: 'notices', label: `${t('alertsShort')} (${unreadCount})`, icon: Bell },
           { id: 'accountability', label: t('metrics'), icon: ShieldCheck },
-          { id: 'users', label: t('accounts'), icon: Users },
+          { id: 'users', label: t('usersShort'), icon: Users },
           { id: 'verification', label: t('oversight'), icon: ScanSearch },
-          { id: 'org', label: t('wards'), icon: Building2 },
+          { id: 'org', label: t('unitsShort'), icon: Building2 },
           { id: 'settings', label: t('settings'), icon: Shield },
           { id: 'audit', label: t('audit'), icon: MapPin },
         ].map((item) => {
@@ -296,6 +295,7 @@ export default function AdminDashboard() {
           return (
             <button
               key={item.id}
+              aria-pressed={tab === item.id}
               onClick={() => setTab(item.id)}
               className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 ${
                 tab === item.id
@@ -303,7 +303,7 @@ export default function AdminDashboard() {
                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" /> {t(item.label)}
+              <Icon className="w-3.5 h-3.5" /> {item.label}
             </button>
           );
         })}
@@ -312,33 +312,21 @@ export default function AdminDashboard() {
       {/* Tab: Live All Complaints Monitor */}
       {tab === 'complaints' && (() => {
         const allItems = data?.allComplaints || [];
-        const visibleComplaints = complaintStatusFilter === 'all'
-          ? allItems
-          : complaintStatusFilter === 'Resolved'
-          ? allItems.filter((c) => ['Resolved', 'Citizen Verified'].includes(c.status))
-          : allItems.filter((c) => c.status === complaintStatusFilter);
+        const limited = k.totalComplaints > allItems.length;
+        const visibleComplaints = filterCases(allItems, complaintStatusFilter, query);
         return (
           <div className="civic-card p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display font-bold text-lg">Live Complaint Monitor ({visibleComplaints.length})</h3>
-              <div className="flex flex-wrap gap-1.5">
-                {['all', 'Submitted', 'Approved', 'Assigned', 'In Progress', 'Pending Verification', 'Resolved', 'Reopened', 'Rejected'].map((st) => (
-                  <button
-                    key={st}
-                    onClick={() => setComplaintStatusFilter(st)}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold ${
-                      complaintStatusFilter === st
-                        ? 'bg-[#00715e] text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    {st === 'all' ? 'All' : st}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <QueueToolbar title={limited ? 'recentReports' : 'queueTitle'} count={visibleComplaints.length}
+              query={query} onSearch={setQuery} value={complaintStatusFilter} onChange={setComplaintStatusFilter}
+              items={[
+                ['all', 'all'], ['submitted', 'Submitted'], ['approved', 'Approved'], ['assigned', 'Assigned'],
+                ['progress', 'In Progress'], ['pending', 'Pending Verification'], ['resolved', 'Resolved'],
+                ['reopened', 'Reopened'], ['rejected', 'Rejected'],
+              ]} />
+            {limited && <p className="text-xs text-slate-500">{t('recentLimit')}</p>}
+            {!visibleComplaints.length && <p className="queue-empty">{t('noMatches')}</p>}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="admin-cases w-full text-left text-xs">
                 <thead className="text-slate-500 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-2 pr-3">ID</th>
@@ -365,21 +353,21 @@ export default function AdminDashboard() {
                         <div>{c.category}</div>
                         <div className="text-[11px] text-slate-500">{c.wardName || c.wardId?.name || '-'} · {c.city}</div>
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td data-label={t('caseStatus')} className="py-2.5 pr-3">
                         <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">
-                          {c.status}
+                          {t(c.status)}
                         </span>
                         {c.officerVerification?.rejectionReason && (
                           <div className="text-[10px] text-rose-600 mt-0.5">{c.officerVerification.rejectionReason}</div>
                         )}
                       </td>
-                      <td className="py-2.5 pr-3">
-                        <div>{c.assignedWorkerId?.name || 'Unassigned'}</div>
+                      <td data-label={t('assignedWorker')} className="py-2.5 pr-3">
+                        <div>{c.assignedWorkerId?.name || t('noWorker')}</div>
                         {(c.requiredWorkerType || c.assignedWorkerId?.workerType) && (
                           <div className="text-[10px] text-slate-500">{c.requiredWorkerType || c.assignedWorkerId?.workerType}</div>
                         )}
                       </td>
-                      <td className="py-2.5 text-slate-500">{new Date(c.createdAt).toLocaleString()}</td>
+                      <td data-label={t('submittedAt')} className="py-2.5 text-slate-500">{new Date(c.createdAt).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -398,30 +386,20 @@ export default function AdminDashboard() {
       {tab === 'overview' && (
         <div className="grid lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 civic-card p-6 space-y-3">
-            <h3 className="font-display text-lg font-bold">Department Resolution Performance</h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data?.deptPerformance || []}>
-                  <XAxis dataKey="code" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="total" name="Total" fill="#00715e" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="resolved" name="Resolved" fill="#10B981" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <h3 className="font-display text-lg font-bold">{t('departmentOutcomes')}</h3>
+            <OutcomeChart rows={data?.deptPerformance}/>
           </div>
 
           <div className="lg:col-span-5 civic-card p-6 space-y-3">
-            <h3 className="font-display text-lg font-bold">Recurring Infrastructure Hotspots</h3>
+            <h3 className="font-display text-lg font-bold">{t('recurringAreas')}</h3>
             <div className="space-y-2.5">
               {(data?.recurringHotspots || []).map((h) => (
                 <div key={h.ward} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between text-xs">
                   <div>
                     <div className="font-semibold">{h.ward}</div>
-                    <div className="text-slate-500">Top Category: {h.topCategory}</div>
+                    <div className="text-slate-500">{t(h.topCategory)}</div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">{h.count} issues</span>
+                  <span title={t('caseCount')} className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">{h.count}</span>
                 </div>
               ))}
             </div>
