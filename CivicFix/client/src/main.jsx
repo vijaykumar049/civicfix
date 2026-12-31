@@ -6,7 +6,6 @@ import '@fontsource-variable/noto-sans-devanagari/wght.css';
 import '@fontsource-variable/noto-sans-telugu/wght.css';
 import './index.css';
 import './styles/portal.css';
-import './styles/workspace.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

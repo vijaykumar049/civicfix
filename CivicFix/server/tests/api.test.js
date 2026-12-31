@@ -275,6 +275,39 @@ test('Google Sign-In works for citizens only, sends IST confirmation email, and 
   }
 });
 
+test('Google sign-in grants the verified session while a delayed welcome email is still in progress', async t => {
+  const settings = { GOOGLE_CLIENT_ID: 'slow-mail.apps.googleusercontent.com', RESEND_API_KEY: 'mock-mail' };
+  for (const [key, value] of Object.entries(settings)) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+  t.mock.method(OAuth2Client.prototype, 'verifyIdToken', async ({ audience }) => {
+    assert.equal(audience, settings.GOOGLE_CLIENT_ID);
+    return { getPayload: () => ({ sub: 'slow-mail', email: 'slow-mail@example.test', email_verified: true }) };
+  });
+  let sent = 0;
+  let finish;
+  const blocked = new Promise(resolve => { finish = resolve; });
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://api.resend.com/emails');
+    assert.equal(JSON.parse(options.body).subject, 'Welcome to CivicFix!');
+    sent++;
+    await blocked;
+    return new Response(JSON.stringify({ id: 'mock-id' }), { status: 200 });
+  });
+  try {
+    const result = await request(app).post('/api/auth/google').send({ credential: 'slow-mail-confirmation' })
+      .timeout({ deadline: 5000 }).expect(201);
+    assert.equal(sent, 1);
+    assert.deepEqual(result.body.emailNotification, { pending: true });
+    await request(app).get('/api/auth/me').set('Authorization', 'Bearer ' + result.body.token).expect(200);
+  } finally { finish(); }
+});
+
 test('Enforces strict cross-category RBAC across all protected portals', async () => {
   const citAdmin = await request(app).get('/api/admin/overview').set('Authorization', `Bearer ${citizenToken}`);
   assert.equal(citAdmin.status, 403);

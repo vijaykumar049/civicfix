@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Brand, LanguageSwitch } from './Brand';
 import QuickSearch from './QuickSearch';
 import CivicBotWidget from './CivicBotWidget';
+import '../styles/workspace.css';
 
 const dock = [
   ['/dashboard','homeShort',Home], ['/map','mapShort',Map], ['/report','reportShort',Plus],

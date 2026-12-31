@@ -1,4 +1,4 @@
-const CACHE_NAME = 'civicfix-v1';
+const CACHE_NAME = 'civicfix-v2';
 const SHELL_URLS = ['/', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -9,11 +9,12 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(Promise.all([self.clients.claim(), caches.delete('civicfix-v1')]));
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) return;
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || !SHELL_URLS.includes(url.pathname)) return;
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );

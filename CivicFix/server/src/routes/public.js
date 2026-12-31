@@ -176,7 +176,7 @@ router.get('/accountability/export/pdf', async (req, res, next) => {
       category,
       isAdminView: false,
     });
-    streamAccountabilityPdf(res, metrics, 'CivicFix Public Accountability Report');
+    await streamAccountabilityPdf(res, metrics, 'CivicFix Public Accountability Report');
   } catch (err) {
     next(err);
   }

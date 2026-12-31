@@ -178,3 +178,13 @@ html:not([lang=en]) .art-message p {max-width:25em;font-size:17px}
 .reset-steps li.reached::before {background:var(--primary)}
 .reset-steps li[aria-current] span {box-shadow:0 0 0 4px var(--mint)}
 .reset-card input[name=otp] {font-size:22px;letter-spacing:.36em;font-weight:720;font-variant-numeric:tabular-nums}
+
+/* Keep the real Google control in a fixed slot throughout connection and retry. */
+.google-slot {isolation:isolate}
+.google-progress,.sign-in-progress {display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:650}
+.google-progress,.google-placeholder:disabled {z-index:1;border-radius:6px;background:white;border:1px solid var(--border);min-height:40px}
+.sign-in-progress {padding:12px;border-radius:10px;background:var(--wash);margin-bottom:14px}
+.sign-in-progress svg,.google-progress svg {color:var(--primary)}
+.session-status {min-height:90svh;display:grid;justify-items:center;align-content:center;gap:20px;text-align:center;margin:auto;max-width:430px;padding:22px}
+.session-status p {font-weight:600;color:var(--muted)}
+.session-progress {width:185px;background:var(--border);overflow:hidden;border-radius:20px}

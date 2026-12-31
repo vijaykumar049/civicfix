@@ -2,7 +2,7 @@ import { DEFAULT_VALIDATION_CONFIG, DEFAULT_SLA_MATRIX, VALIDATION_SETTING_KEY, 
 import { Department, Ward, SystemSetting } from '../models/index.js';
 import { ensureAdmin } from '../config/bootstrap.js';
 
-export async function initializeReferenceData() {
+export async function initializeReferenceData({ returnRows = true } = {}) {
   // 1. Seed Departments (Simulated Andhra Pradesh Municipal Departments)
   const departmentDefaults = [
     {
@@ -94,20 +94,23 @@ export async function initializeReferenceData() {
 
 
   // Never overwrite existing records. The starter wards are illustrative boundaries.
-  for (const [Model, rows] of [[Department, departmentDefaults], [Ward, wardDefaults]]) {
+  await Promise.all([[Department, departmentDefaults], [Ward, wardDefaults]].map(async ([Model, rows]) => {
     if (!await Model.exists({})) {
       await Model.bulkWrite(rows.map(row => ({ updateOne: {
         filter: { code: row.code }, update: { $setOnInsert: row }, upsert: true
       }})));
     }
-  }
-  return { departments: await Department.find(), wards: await Ward.find() };
+  }));
+  if (!returnRows) return;
+  const [departments, wards] = await Promise.all([Department.find(), Ward.find()]);
+  return { departments, wards };
 }
 
 export async function seedDatabase() {
   const admin = await ensureAdmin();
-  for (const [key,value] of [[VALIDATION_SETTING_KEY, DEFAULT_VALIDATION_CONFIG], [SLA_MATRIX_KEY, DEFAULT_SLA_MATRIX]]) {
-    await SystemSetting.updateOne({ key }, { $setOnInsert: { value, updatedBy: admin._id } }, { upsert: true });
-  }
-  await initializeReferenceData();
+  await Promise.all([
+    initializeReferenceData({ returnRows: false }),
+    ...[[VALIDATION_SETTING_KEY, DEFAULT_VALIDATION_CONFIG], [SLA_MATRIX_KEY, DEFAULT_SLA_MATRIX]]
+      .map(([key,value]) => SystemSetting.updateOne({ key }, { $setOnInsert: { value, updatedBy: admin._id } }, { upsert: true })),
+  ]);
 }

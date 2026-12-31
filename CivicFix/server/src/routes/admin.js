@@ -1,5 +1,4 @@
 import express from 'express';
-import PDFDocument from 'pdfkit';
 import {
   User,
   Complaint,
@@ -622,6 +621,7 @@ router.get('/export/csv', async (_req, res, next) => {
 router.get('/export/pdf', async (_req, res, next) => {
   try {
     const complaints = await Complaint.find().populate('departmentId', 'name').sort({ createdAt: -1 }).limit(30).lean();
+    const { default: PDFDocument } = await import('pdfkit');
     const doc = new PDFDocument({ margin: 40 });
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="civicfix-governance-report.pdf"');
@@ -701,7 +701,7 @@ router.get('/accountability/export/pdf', async (req, res, next) => {
       category,
       isAdminView: true,
     });
-    streamAccountabilityPdf(res, metrics, 'CivicFix Admin Accountability Report');
+    await streamAccountabilityPdf(res, metrics, 'CivicFix Admin Accountability Report');
   } catch (err) {
     next(err);
   }

@@ -1,4 +1,3 @@
-import PDFDocument from 'pdfkit';
 import { Complaint, Department, Ward, User } from '../models/index.js';
 import { COMPLAINT_CATEGORIES } from '../models/Complaint.js';
 
@@ -328,7 +327,8 @@ export function buildAccountabilityCsv(metrics) {
   return [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
 }
 
-export function streamAccountabilityPdf(res, metrics, title = 'CivicFix Government Accountability Report') {
+export async function streamAccountabilityPdf(res, metrics, title = 'CivicFix Government Accountability Report') {
+  const { default: PDFDocument } = await import('pdfkit');
   const doc = new PDFDocument({ margin: 40 });
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader('Content-Disposition', 'attachment; filename="civicfix-accountability-report.pdf"');

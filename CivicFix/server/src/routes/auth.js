@@ -164,7 +164,14 @@ router.post('/google', throttle, async (req, res, next) => {
       await recordAudit({ actor: user, action: 'USER_REGISTERED', resourceType: 'User', resourceId: user._id, details: { provider: 'google' }, ipAddress: req.ip });
     }
 
-    const emailNotification = await sendGoogleLoginEmail({ user, loginAt, firstLogin });
+    // Send right away, but a slow mail provider must not keep the account locked
+    // on the sign-in screen. Fast providers still return their delivery receipt.
+    let timer;
+    const delivery = sendGoogleLoginEmail({ user, loginAt, firstLogin });
+    const pending = new Promise(resolve => {
+      timer = setTimeout(() => resolve({ pending: true }), 100);
+    });
+    const emailNotification = await Promise.race([delivery, pending]).finally(() => clearTimeout(timer));
     return grant(res, user, statusCode, { emailNotification });
   } catch (err) {
     next(err);

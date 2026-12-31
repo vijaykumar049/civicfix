@@ -3,9 +3,10 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Layout from './components/Layout';
+import { Brand } from './components/Brand';
 import LoginPage from './pages/LoginPage';
-import ForcePasswordChangePage from './pages/ForcePasswordChangePage';
+const Layout = lazy(() => import('./components/Layout'));
+const ForcePasswordChangePage = lazy(() => import('./pages/ForcePasswordChangePage'));
 
 const Dashboard = lazy(() => import('./pages/CitizenDashboard'));
 const Report = lazy(() => import('./pages/ReportIssuePage'));
@@ -25,8 +26,28 @@ const titles = {
   transparency: 'navTransparency', admin: 'portalAdmin', worker: 'portalWorker', officer: 'portalOfficer',
 };
 function Loading() { return <div className="loading-bar" role="progressbar" aria-label="CivicFix" />; }
+function SessionStatus() {
+  const { sessionError, retrySession, logout } = useAuth();
+  const { t } = useLanguage();
+  const [slow, setSlow] = React.useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, []);
+  return <main className="session-status">
+    <Brand />
+    {sessionError ? <>
+      <p role="alert">{t('sessionUnavailable')}</p>
+      <button className="primary" onClick={retrySession}>{t('retry')}</button>
+    </> : <>
+      <div className="session-progress"><Loading /></div>
+      <p role="status">{t(slow ? 'serverStarting' : 'sessionCheck')}</p>
+    </>}
+    {(slow || sessionError) && <button className="link" onClick={logout}>{t('signOut')}</button>}
+  </main>;
+}
 function Site() {
-  const { user, loading } = useAuth();
+  const { user, loading, sessionError } = useAuth();
   const location = useLocation();
   const path = location.pathname;
   const { t } = useLanguage();
@@ -35,7 +56,7 @@ function Site() {
     document.title = key && typeof key === 'string' ? t(key) + ' | CivicFix' : 'CivicFix';
   }, [path, t]);
   useEffect(() => { window.scrollTo(0, 0); }, [path]);
-  if (loading) return <Loading />;
+  if (loading || (sessionError && !user)) return <SessionStatus />;
   if (!user) {
     const role = path.split('/')[1];
     const destination = ['admin', 'worker', 'officer'].includes(role) ? '/login/' + role : '/login';
@@ -77,5 +98,5 @@ function Site() {
 }
 export default function App() {
   useEffect(() => { navigator.serviceWorker?.register('/sw.js').catch(() => {}); }, []);
-  return <ThemeProvider><LanguageProvider><AuthProvider><BrowserRouter><Site /></BrowserRouter></AuthProvider></LanguageProvider></ThemeProvider>;
+  return <ThemeProvider><LanguageProvider><AuthProvider><BrowserRouter><Suspense fallback={<SessionStatus />}><Site /></Suspense></BrowserRouter></AuthProvider></LanguageProvider></ThemeProvider>;
 }

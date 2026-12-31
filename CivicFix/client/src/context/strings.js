@@ -1,5 +1,11 @@
 // Each row contains the English, Hindi and Telugu strings in that order.
 const source = `
+loadingGoogle|Loading Google…|Google लोड हो रहा है…|Google లోడ్ అవుతోంది…
+checkingSignIn|Signing you in…|साइन इन हो रहा है…|లాగిన్ అవుతోంది…
+serverStarting|Connecting to CivicFix. The first visit can take a little longer.|CivicFix से जुड़ रहे हैं। पहली बार थोड़ा समय लग सकता है।|CivicFixకు కనెక్ట్ అవుతోంది. మొదటిసారి కాస్త సమయం పట్టవచ్చు.
+sessionCheck|Checking your session…|आपका सत्र जाँच रहे हैं…|మీ లాగిన్‌ను తనిఖీ చేస్తున్నాం…
+sessionUnavailable|We couldn't check your session. Check your connection and try again.|सत्र की जाँच नहीं हो सकी। कनेक्शन जाँचकर फिर कोशिश करें।|మీ లాగిన్‌ను తనిఖీ చేయలేకపోయాం. కనెక్షన్‌ చూసి మళ్లీ ప్రయత్నించండి.
+skipMain|Skip to content|मुख्य सामग्री पर जाएँ|ప్రధాన విషయానికి వెళ్లండి
 checks|Verification checks|सत्यापन जाँच|ధృవీకరణ తనిఖీలు
 pass|Passed|सफल|సరైనది
 flag|Check needed|जाँच आवश्यक|పరిశీలన అవసరం

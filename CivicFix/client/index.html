@@ -4,6 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#006856" />
+    <script>
+      // Start the official sign-in client while the app bundle is in flight.
+      // Staff pages and returning sessions don't need the Google prompt.
+      (() => {
+        try {
+          if (localStorage.getItem('civicfix_theme') === 'dark') document.documentElement.classList.add('dark')
+          if (localStorage.getItem('civicfix_token')) return
+        } catch { /* Storage may be restricted. */ }
+        if (!/^\/(?:login(?:\/citizen)?|signup|track(?:\/[^/]*)?)?\/?$/.test(location.pathname)) return
+        const script = document.createElement('script')
+        script.id = 'google-identity'
+        script.src = 'https://accounts.google.com/gsi/client'
+        script.async = true
+        script.fetchPriority = 'high'
+        script.onerror = () => script.remove()
+        document.head.appendChild(script)
+        const artwork = document.createElement('link')
+        artwork.rel = 'preload'
+        artwork.as = 'image'
+        artwork.href = '/riverfront.webp'
+        document.head.appendChild(artwork)
+      })()
+    </script>
     <meta
       name="description"
       content="Report an issue in your neighbourhood, follow repairs on a live map and confirm when work is complete."
